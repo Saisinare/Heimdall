@@ -4,6 +4,7 @@ import AdminTeamsPage from './pages/AdminTeamsPage.jsx';
 import ReportPage from './pages/ReportPage.jsx';
 import StatusPage from './pages/StatusPage.jsx';
 
+// The menu stays on every screen. Routes shows the page that matches the URL.
 export default function App() {
   return (
     <>
