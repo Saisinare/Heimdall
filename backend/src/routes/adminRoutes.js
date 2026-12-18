@@ -7,14 +7,19 @@ import {
   rejectReport,
   retryReport,
 } from '../controllers/adminReportController.js';
-import { listTeams, updateTeam } from '../controllers/adminTeamController.js';
+import {
+  createTeam,
+  deleteTeam,
+  listTeams,
+  updateTeam,
+} from '../controllers/adminTeamController.js';
+import { getSettings, updateJira } from '../controllers/settingsController.js';
 import { adminAuth } from '../middleware/adminAuth.js';
-import { limitPasswordGuesses } from '../middleware/rateLimit.js';
 
 const router = Router();
 
-// This comes first, so every route below needs the admin password.
-router.use(limitPasswordGuesses, adminAuth);
+// This comes first, so every route below needs a login.
+router.use(adminAuth);
 
 router.get('/reports', listReports);
 router.get('/reports/:reference', getReport);
@@ -24,6 +29,11 @@ router.post('/reports/:reference/reject', rejectReport);
 router.post('/reports/:reference/retry', retryReport);
 
 router.get('/teams', listTeams);
+router.post('/teams', createTeam);
 router.put('/teams/:id', updateTeam);
+router.delete('/teams/:id', deleteTeam);
+
+router.get('/settings', getSettings);
+router.put('/settings/jira', updateJira);
 
 export default router;

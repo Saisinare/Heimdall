@@ -6,7 +6,9 @@ import { disconnectDB } from '../src/config/db.js';
 import Report from '../src/models/Report.js';
 import { addReport, connectTestDB, resetTestDB } from './testDatabase.js';
 
-const getStatus = (reference) => request(app).get(`/api/reports/${reference}/status`);
+const getStatus = (reference) => request(app).get(`/api/organizations/acme/reports/${reference}/status`);
+
+let jira; // our fake Jira
 
 const withTicket = { reviewStatus: 'approved', jiraStatus: 'created', jiraKey: 'HEIM-12' };
 
@@ -14,7 +16,8 @@ before(connectTestDB);
 beforeEach(async () => {
   await resetTestDB();
   app.locals.statusLimit = 1000;
-  app.locals.jira = { getTicketStatus: async () => 'In Progress' };
+  jira = { getTicketStatus: async () => 'In Progress' };
+  app.locals.jiraFor = () => jira;
 });
 after(disconnectDB);
 
@@ -39,7 +42,7 @@ test('shows the Jira status, and never the Jira key or link', async () => {
 
 test('shows the last known status when Jira is down, and hides the error', async (t) => {
   t.mock.method(console, 'error', () => {});
-  app.locals.jira.getTicketStatus = async () => {
+  jira.getTicketStatus = async () => {
     throw new Error('internal Jira detail');
   };
   await addReport('REP-101', { ...withTicket, lastKnownStatus: 'Resolved' });
@@ -67,7 +70,7 @@ test('a duplicate shows the status of the original, under its own reference', as
 
 test('too many checks from one person are refused, without asking Jira', async () => {
   let calls = 0;
-  app.locals.jira.getTicketStatus = async () => {
+  jira.getTicketStatus = async () => {
     calls += 1;
     return 'Open';
   };

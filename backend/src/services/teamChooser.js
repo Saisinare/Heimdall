@@ -1,12 +1,25 @@
 import { matchByDescription } from './semanticMatcher.js';
-import { matchTeam } from './teamMatcher.js';
+import { findSharedWords, matchByWords, NEEDS_TRIAGE } from './teamMatcher.js';
 
-// Choose a team for a new report: keywords first, then meaning.
+// Choose a team from the team descriptions: meaning first, then shared words.
+export function matchTeam(text, embedding, teams) {
+  const byMeaning = matchByDescription(embedding, teams);
+
+  if (byMeaning.team !== NEEDS_TRIAGE) {
+    const { words } = findSharedWords(text, teams).find(({ name }) => name === byMeaning.team);
+    if (words.length > 0) byMeaning.matchReason += `. Shared words: ${words.join(', ')}`;
+    return byMeaning;
+  }
+
+  const byWords = matchByWords(text, teams);
+  return { ...byWords, matchReason: `${byMeaning.matchReason}. ${byWords.matchReason}` };
+}
+
 // "embed" is passed in, so tests can use a fake one instead of the real model.
 export async function chooseTeam(report, teams, embed) {
   // The expected result is left out because it describes what should have
   // happened, not the bug.
-  const keywordText = [
+  const text = [
     report.title,
     report.description,
     report.pageOrDevice,
@@ -16,19 +29,13 @@ export async function chooseTeam(report, teams, embed) {
     .filter(Boolean)
     .join('\n');
 
-  const byKeywords = matchTeam(keywordText, teams);
-
-  // Always needed, even if keywords settle the team, to find similar reports later.
   let embedding;
   try {
     embedding = await embed(`${report.title}. ${report.description}`);
   } catch (error) {
-    // The model is a helper. If it fails, the report must still be saved.
+    // The model is a helper. If it fails, shared words can still choose a team.
     console.error('Could not compare meanings:', error.message);
-    return { ...byKeywords, embedding: [] };
+    return { ...matchByWords(text, teams), embedding: [] };
   }
-
-  const match =
-    byKeywords.matchMethod === 'keywords' ? byKeywords : matchByDescription(embedding, teams);
-  return { ...match, embedding };
+  return { ...matchTeam(text, embedding, teams), embedding };
 }

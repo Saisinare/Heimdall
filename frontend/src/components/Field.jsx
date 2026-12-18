@@ -1,20 +1,28 @@
 // A label, an input and its error message, connected so screen readers read them together.
-// "as" can be input, textarea or select.
-export default function Field({ as: Input = 'input', label, name, hint, error, ...props }) {
-  const notes = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ');
+// "as" can be input, textarea or select. Give an "id" if two fields share a name.
+export default function Field({
+  as: Input = 'input',
+  label,
+  name,
+  id = name,
+  hint,
+  error,
+  ...props
+}) {
+  const notes = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
 
   return (
     <div>
-      <label htmlFor={name} className="block font-medium">
+      <label htmlFor={id} className="block font-medium">
         {label}
       </label>
       {hint && (
-        <p id={`${name}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       )}
       <Input
-        id={name}
+        id={id}
         name={name}
         aria-invalid={Boolean(error)}
         aria-describedby={notes || undefined}
@@ -23,7 +31,7 @@ export default function Field({ as: Input = 'input', label, name, hint, error, .
         {...props}
       />
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-sm text-danger">
+        <p id={`${id}-error`} className="mt-1 text-sm text-danger">
           {error}
         </p>
       )}

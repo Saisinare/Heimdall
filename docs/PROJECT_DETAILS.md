@@ -32,11 +32,13 @@ This file explains how every part of Heimdall works and why it was built that wa
 
 Someone reports a bug. Heimdall suggests which team should fix it, an admin checks the suggestion, and only then is a Jira ticket created. The person who reported the bug can follow its progress with a reference such as `REP-101`.
 
+Many organizations can use Heimdall. Each one signs up, shares its own link such as `/o/acme`, and sees only its own reports, teams and settings.
+
 | Person | What they can do |
 |---|---|
 | End user | Report a bug with a short form, and check its status |
 | Tester | The same, with extra technical fields |
-| Admin | Review reports, change the team, link duplicates, reject, retry Jira, and edit teams |
+| Admin | Review reports, change the team, link duplicates, reject, retry Jira, manage teams, and connect Jira. Each organization has one admin |
 
 ## 2. Architecture
 
@@ -57,7 +59,7 @@ flowchart TD
 A request goes through the backend in this order:
 
 ```
-route -> middleware (limits, password, form checks) -> controller -> services -> models
+route -> middleware (limits, login, form checks) -> controller -> services -> models
 ```
 
 | Layer | Job |
@@ -76,6 +78,7 @@ route -> middleware (limits, password, form checks) -> controller -> services ->
 | | Express 5 | Routes and middleware |
 | | Mongoose 9 | Talking to MongoDB |
 | | express-rate-limit 8 | Limiting how often one person can call a route |
+| | jsonwebtoken 9 | Login tokens |
 | | @huggingface/transformers 4 | Running the AI model on this computer |
 | Frontend | React 19 | The pages |
 | | React Router 7 | Moving between pages without reloading |
@@ -94,33 +97,40 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 |---|---|
 | `.env.example` | Example settings. Copy it to `.env` |
 | `src/server.js` | Connects to the database, starts the server, then loads the AI model |
-| `src/app.js` | Builds the Express app: JSON, routes, error handling, limits, and which Jira to use |
-| `src/seed.js` | Adds the starting teams and the counter. Safe to run again |
+| `src/app.js` | Builds the Express app: JSON, routes, error handling and limits |
+| `src/slug.js` | Turns a name into text for links and Jira labels |
 | `src/httpError.js` | Makes an error with a status code and a message that is safe to show |
 | `src/config/db.js` | Connects to MongoDB and disconnects |
 | `src/config/matching.js` | The cut-off scores for comparing meanings |
-| `src/data/startingTeams.js` | The three teams added by the seed script |
-| `src/routes/reportRoutes.js` | Public routes |
-| `src/routes/adminRoutes.js` | Admin routes, all behind the password |
-| `src/middleware/rateLimit.js` | The three limits |
-| `src/middleware/adminAuth.js` | Checks the admin password |
+| `src/data/startingTeams.js` | The three teams every new organization starts with |
+| `src/security/password.js` | Hashes and checks passwords |
+| `src/security/loginToken.js` | Makes and reads login tokens |
+| `src/security/encryption.js` | Encrypts and decrypts Jira tokens |
+| `src/routes/authRoutes.js` | Sign up and login |
+| `src/routes/organizationRoutes.js` | Public routes, under an organization's link |
+| `src/routes/adminRoutes.js` | Admin routes, all behind the login |
+| `src/middleware/rateLimit.js` | The four limits |
+| `src/middleware/adminAuth.js` | Checks the login token and finds the admin's organization |
+| `src/middleware/findOrganization.js` | Finds the organization in a public link |
 | `src/middleware/validateReport.js` | Checks the bug form |
 | `src/middleware/errorHandler.js` | Sends every error in the same format |
+| `src/controllers/authController.js` | Sign up and login |
 | `src/controllers/reportController.js` | Submit a report and read its status |
 | `src/controllers/adminReportController.js` | List, open, approve, link, reject and retry |
-| `src/controllers/adminTeamController.js` | List and edit teams |
-| `src/services/teamChooser.js` | Runs the matching steps: keywords first, then meaning |
-| `src/services/teamMatcher.js` | Keyword matching |
+| `src/controllers/adminTeamController.js` | List, add, edit and delete teams |
+| `src/controllers/settingsController.js` | Read the settings, and test and save Jira |
+| `src/services/teamChooser.js` | Runs the matching steps: meaning first, then shared words |
+| `src/services/teamMatcher.js` | Finds shared words |
 | `src/services/semanticMatcher.js` | Compares meanings, and finds similar reports |
 | `src/services/embeddingService.js` | Loads the AI model and turns text into numbers |
 | `src/services/ticketCreator.js` | Makes sure each approved report gets one ticket, and saves the result |
 | `src/services/jiraTicket.js` | Turns a report into the data Jira needs |
 | `src/services/jiraService.js` | Calls the real Jira |
 | `src/services/demoJiraService.js` | The fake Jira |
-| `src/services/chooseJira.js` | Picks the real or the fake Jira |
+| `src/services/jiraForOrganization.js` | Picks the organization's own Jira, or the fake one |
 | `src/models/Report.js` | Shape of a bug report |
 | `src/models/Team.js` | Shape of a team |
-| `src/models/Counter.js` | Remembers the last reference number |
+| `src/models/Organization.js` | Shape of an organization, with its admin and Jira settings |
 | `accuracy/run.js` | Measures how often matching is right |
 | `accuracy/tuningBugs.js` | Sample bugs used to choose the cut-offs |
 | `accuracy/testBugs.js` | 30 other bugs, used only to measure |
@@ -136,15 +146,22 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/App.jsx` | The header, the menu and the list of pages |
 | `src/index.css` | Loads Tailwind and sets the project's colours |
 | `src/useLoad.js` | Loads data for a page, and tracks waiting and errors |
+| `src/useForm.js` | Keeps a form's text, and the result of sending it |
 | `src/api/client.js` | Every call to the backend goes through here |
 | `src/api/reports.js` | Public calls |
-| `src/api/admin.js` | Admin calls, signing in and signing out |
+| `src/api/admin.js` | Sign up, login, signing out and admin calls |
+| `src/pages/HomePage.jsx` | The first page |
+| `src/pages/SignUpPage.jsx` | Add an organization |
+| `src/pages/LogInPage.jsx` | Admin login |
+| `src/pages/AdminSettingsPage.jsx` | The report link and Jira settings |
 | `src/pages/ReportPage.jsx` | The bug form and the "Thank you" screen |
 | `src/pages/StatusPage.jsx` | Check a reference |
 | `src/pages/AdminReportsPage.jsx` | The list of reports, with filters |
 | `src/pages/AdminReportPage.jsx` | One report, with the review buttons |
 | `src/pages/AdminTeamsPage.jsx` | All teams |
-| `src/components/AdminLayout.jsx` | Asks for the password, then shows the admin menu |
+| `src/components/AdminLayout.jsx` | Sends visitors to the login page, or shows the admin menu |
+| `src/components/PublicLayout.jsx` | Finds the organization in the link for the public pages |
+| `src/components/NewTeam.jsx` | The form that adds a team |
 | `src/components/TeamEditor.jsx` | The form for one team |
 | `src/components/Field.jsx` | A label, input, hint and error |
 | `src/components/Button.jsx` | Button styles |
@@ -167,32 +184,42 @@ These are in `backend/.env`, which Git ignores. The backend reads them only when
 | Name | Meaning | If it is missing |
 |---|---|---|
 | `PORT` | Backend port | 5000 |
-| `MONGODB_URI` | Database address, including `/heimdall` | MongoDB on this computer |
-| `ADMIN_PASSWORD` | The password shared by all admins | Nobody can use the admin pages |
-| `JIRA_MODE` | `demo` or `real` | `demo` |
-| `JIRA_BASE_URL` | Your Jira site. It must start with `https://` | Real tickets fail, with the reason shown to the admin |
-| `JIRA_EMAIL` | The email of the Jira account | The same |
-| `JIRA_API_TOKEN` | The API token of that account | The same |
-| `JIRA_PROJECT_KEY` | The short code at the start of the project's ticket names | The same |
+| `MONGODB_URI` | Database address, including `/heimdall_orgs` | MongoDB on this computer |
+| `JWT_SECRET` | Signs the login tokens. Changing it logs everyone out | The backend does not start |
+| `ENCRYPTION_KEY` | Encrypts the Jira tokens. If it changes, every organization must enter its token again | The backend does not start |
+
+Jira settings are not here. Each organization enters its own on the Settings page.
 
 If you change `PORT`, change the address in `frontend/vite.config.js` too.
 
 ## 6. Database
 
+### `organizations`
+
+| Field | Meaning |
+|---|---|
+| `name` | Shown on its pages |
+| `slug` | Its name in the link, such as `acme`. Unique |
+| `adminEmail` | The admin's login. Unique |
+| `passwordHash` | The password as a salted hash, never the password itself |
+| `lastReportNumber` | The last reference number used. It starts at 100, so the first report is `REP-101` |
+| `jira` | Address, email, space key and the encrypted token. Empty until Jira is connected |
+
 ### `reports`
 
 | Field | Type | Meaning |
 |---|---|---|
-| `reference` | Text, unique | For example `REP-101` |
+| `organizationId` | Id | Which organization it belongs to |
+| `reference` | Text | For example `REP-101`. Unique inside one organization |
 | `reporterType` | `end-user`, `tester` | Who sent it |
 | `title`, `description`, `pageOrDevice` | Text | From the form |
 | `stepsToReproduce`, `expectedResult`, `actualResult` | Text | From testers only |
 | `environment` | `staging`, `production` | `production` for end users |
 | `severity` | `low`, `medium`, `high`, `critical`, `needs-review` | `needs-review` for end users |
 | `team` | Text | The suggested or chosen team, or `Needs Triage` |
-| `matchMethod` | `keywords`, `description`, `none` | How the team was suggested |
+| `matchMethod` | `description`, `words`, `none` | How the team was suggested |
 | `matchReason` | Text | Why the team was suggested, shown to the admin |
-| `score` | Number | Keyword points or similarity, depending on the method |
+| `score` | Number | Similarity or number of shared words, depending on the method |
 | `embedding` | 384 numbers | The meaning of the title and description |
 | `reviewStatus` | `awaiting-review`, `approved`, `duplicate`, `rejected` | What the admin decided |
 | `duplicateOf` | Text | Reference of the original report |
@@ -207,33 +234,30 @@ If you change `PORT`, change the address in `frontend/vite.config.js` too.
 
 | Field | Meaning |
 |---|---|
-| `name` | Unique team name |
-| `jiraLabel` | The label put on its tickets |
-| `keywords` | A list of words, each with a weight |
+| `organizationId` | Which organization it belongs to |
+| `name` | Team name |
+| `jiraLabel` | The label put on its tickets, made from the name. Unique inside one organization |
 | `description` | What the team fixes, one kind of problem in each sentence |
 | `descriptionEmbeddings` | 384 numbers for each sentence |
 
-### `counters`
-
-One item named `report`, with the last number used. It starts at 100, so the first report is `REP-101`.
-
 ### Starting teams
 
-| Team | Jira label | Keywords and weights |
-|---|---|---|
-| Frontend | `team-frontend` | button 3, layout 3, css 3, browser 2, menu 2, font 2, image 2 |
-| Backend | `team-backend` | payment 3, 500 3, api 3, database 3, server 3, timeout 2, login 2, data 1 |
-| Mobile | `team-mobile` | android 3, ios 3, iphone 3, app 2, crash 2, notification 2, phone 2, tablet 2 |
+A new organization gets a copy of Frontend, Backend and Mobile, from `startingTeams.js`. The admin can change their descriptions, delete them and add others.
 
-Reports with no clear team get the label `needs-triage`. Admins can change keywords and descriptions in the app. To add a team, add it to `startingTeams.js` and run the seed script again. Existing teams are not overwritten.
+- The Jira label is made from the name, so "Dev Ops" becomes `team-dev-ops`. Jira creates a new label by itself.
+- A team cannot be renamed, because reports remember their team by name.
+- A team cannot be deleted while it has reports waiting for review or not yet in Jira.
+- Teams are not read from Jira. Jira knows a team's name, but not what kinds of bugs it fixes.
+
+Reports with no clear team get the label `needs-triage`.
 
 ## 7. Submitting a bug
 
-1. The frontend sends the form to `POST /api/reports`.
+1. The frontend sends the form to `POST /api/organizations/:slug/reports`.
 2. `limitReports` refuses the request if this person has sent too many.
 3. `validateReport` checks every field again, because the API can be called without the form. It copies only known fields, so nobody can set the team or the Jira key.
 4. `chooseTeam` suggests a team and works out the report's meaning numbers.
-5. The counter goes up by one, and the new number is read in the same step. Two reports sent together never share a reference.
+5. The organization's report number goes up by one, and the new number is read in the same step. Two reports sent together never share a reference.
 6. The report is saved as `awaiting-review`.
 7. The reply holds only the reference.
 
@@ -256,28 +280,29 @@ Every field shown on the form is required.
 
 ```mermaid
 flowchart TD
-    Bug["Bug text"] --> Words["Add up keyword weights for each team"]
-    Words -->|"one clear winner"| Team["Suggest that team"]
-    Words -->|"no match, or a tie"| Meaning["Compare meaning with each team's description"]
-    Meaning -->|"0.3 or more, and 0.1 ahead"| Team
-    Meaning -->|"otherwise"| Triage["Needs Triage: a person decides"]
+    Bug["Bug text"] --> Meaning["Compare meaning with each sentence of the team descriptions"]
+    Meaning -->|"0.3 or more, and 0.1 ahead"| Team["Suggest that team"]
+    Meaning -->|"unclear, or the model failed"| Words["Count the words shared with each description"]
+    Words -->|"one clear winner"| Team
+    Words -->|"none, or a tie"| Triage["Needs Triage: a person decides"]
 ```
 
-### Step 1: keywords
+Only the teams of the same organization are compared. The admin writes one description for each team, and both steps use it.
 
-- The title, description, page or device, steps and actual result are searched. The expected result is left out, because it describes what should have happened.
-- Upper and lower case and punctuation are ignored.
-- Only whole words match, so `app` does not match `happy`. `crash` does not match `crashes` either.
-- Each keyword counts once, however often it appears.
-- The team with the most points wins. A tie goes to step 2.
-
-Example: "Payment fails with a 500 error" gives Backend 3 + 3 = 6 points, and the other teams 0.
-
-### Step 2: meaning
+### Step 1: meaning
 
 - The model turns the title and description into 384 numbers, called an embedding. Texts with similar meanings get similar numbers.
 - Each sentence of a team's description has its own embedding. A team's score is its best matching sentence, because a bug is usually about one thing.
 - Similarity is the two lists multiplied number by number and added up. It runs from about 0 (unrelated) to 1 (same).
+
+### Step 2: shared words
+
+- The title, description, page or device, steps and actual result are searched. The expected result is left out, because it describes what should have happened.
+- Upper and lower case, punctuation and a plural "s" are ignored. Only whole words match, so `app` does not match `happy`.
+- Common words such as "the", "problem" and "work" are ignored. So are words used by more than one team, because they do not help to choose.
+- Each word counts once. The team with the most words wins.
+
+The reason shown to the admin looks like this: *Closest to "A payment failed or a customer was charged the wrong amount" (0.51). Shared words: charged, order*.
 
 | Cut-off in `config/matching.js` | Value | Meaning |
 |---|---|---|
@@ -286,11 +311,11 @@ Example: "Payment fails with a 500 error" gives Backend 3 + 3 = 6 points, and th
 | `MIN_REPORT_SIMILARITY` | 0.4 | The lowest score for a similar report |
 | `MAX_SIMILAR_REPORTS` | 5 | How many similar reports are shown |
 
-If the model fails, the keyword result is used and the report is still saved. It has no embedding, so similar reports cannot be found for it.
+If the model fails, shared words are used and the report is still saved. It has no embedding, so similar reports cannot be found for it.
 
 ## 9. Similar reports and duplicates
 
-When an admin opens a report, its embedding is compared with those of earlier reports that are waiting or approved. Up to 5 with a similarity of 0.4 or more are shown.
+When an admin opens a report, its embedding is compared with those of the organization's earlier reports that are waiting or approved. Up to 5 with a similarity of 0.4 or more are shown.
 
 **The admin always decides.** Two bugs can sound alike and still be different.
 
@@ -324,18 +349,28 @@ stateDiagram-v2
 
 ### Real and fake
 
-| `JIRA_MODE` | What happens |
+| Organization | What happens |
 |---|---|
-| `demo` | Nothing is sent. Tickets are named `DEMO-101`, have no link, and always show `Open` |
-| `real` | Tickets are created in Jira Cloud |
+| Has not connected Jira | Nothing is sent. Tickets are named `DEMO-101`, have no link, and always show `Open` |
+| Has connected Jira | Tickets are created in its own Jira Cloud |
 
-Both have the same three functions: `createTicket`, `getTicketStatus` and `ticketUrl`. The rest of the code does not need to know which one is used.
+Both have the same two functions: `createTicket` and `getTicketStatus`. The rest of the code does not need to know which one is used.
+
+### Connecting Jira
+
+1. The admin enters the address, email, API token and space key on the Settings page.
+2. Only `https://` addresses ending in `.atlassian.net` are accepted, so nobody can make the server call another place.
+3. The backend reads the space from Jira and checks that it has the `Bug` type. Nothing is saved if this fails.
+4. The token is encrypted with AES-256-GCM and saved. The browser is told only that a token exists.
+5. Leaving the token empty keeps the saved one, but only for the same address and email.
+
+Reports approved before connecting keep their `DEMO-` ticket.
 
 ### What a ticket contains
 
 | Jira field | Value |
 |---|---|
-| Project | `JIRA_PROJECT_KEY` |
+| Project | The space key from Settings |
 | Type | `Bug` |
 | Title | `[REP-101] ` and the report's title, on one line, up to 255 characters |
 | Labels | The team's label, and `end-user` or `tester` |
@@ -357,8 +392,9 @@ Empty sections are left out. Jira wants descriptions as a tree of headings and p
 |---|---|
 | `POST /rest/api/3/issue` | Create a ticket |
 | `GET /rest/api/3/issue/{key}?fields=status` | Read its status |
+| `GET /rest/api/3/project/{key}` | Test the settings |
 
-The backend logs in with the email and API token.
+The backend logs in with the organization's email and API token.
 
 ## 12. Checking the status
 
@@ -379,8 +415,11 @@ The user never sees the Jira key, the link, an error, or the original's referenc
 
 | Route | Who | Send | Get back |
 |---|---|---|---|
-| `POST /api/reports` | Anyone | The form | `201` and `{ reference }` |
-| `GET /api/reports/:reference/status` | Anyone | | `{ reference, status, upToDate }` |
+| `POST /api/auth/signup` | Anyone | `{ name, adminEmail, password }` | `201` and `{ token, organization }` |
+| `POST /api/auth/login` | Anyone | `{ adminEmail, password }` | `{ token, organization }` |
+| `GET /api/organizations/:slug` | Anyone | | `{ name }` |
+| `POST /api/organizations/:slug/reports` | Anyone | The form | `201` and `{ reference }` |
+| `GET /api/organizations/:slug/reports/:reference/status` | Anyone | | `{ reference, status, upToDate }` |
 | `GET /api/admin/reports` | Admin | | All reports, newest first |
 | `GET /api/admin/reports/:reference` | Admin | | One report and `similarReports` |
 | `POST /api/admin/reports/:reference/approve` | Admin | `{ team }`, optional | The updated report |
@@ -388,14 +427,18 @@ The user never sees the Jira key, the link, an error, or the original's referenc
 | `POST /api/admin/reports/:reference/reject` | Admin | | The updated report |
 | `POST /api/admin/reports/:reference/retry` | Admin | | The updated report |
 | `GET /api/admin/teams` | Admin | | All teams, by name |
-| `PUT /api/admin/teams/:id` | Admin | `{ description, keywords }` | The updated team |
+| `POST /api/admin/teams` | Admin | `{ name, description }` | `201` and the new team |
+| `PUT /api/admin/teams/:id` | Admin | `{ description }` | The updated team |
+| `DELETE /api/admin/teams/:id` | Admin | | `{ deleted }` |
+| `GET /api/admin/settings` | Admin | | `{ name, slug, jira }`, without the token |
+| `PUT /api/admin/settings/jira` | Admin | `{ baseUrl, email, token, projectKey }` | The saved settings |
 
-Admin calls need the header `x-admin-password`. Admin replies about reports also include `jiraUrl` and `reportCount`, and never include the embedding.
+Admin calls need the header `Authorization: Bearer` with the login token. Admin replies about reports also include `jiraUrl` and `reportCount`, and never include the embedding.
 
 Example:
 
 ```
-POST /api/reports
+POST /api/organizations/acme/reports
 {
   "reporterType": "end-user",
   "title": "Payment fails at checkout",
@@ -407,7 +450,7 @@ POST /api/reports
 { "reference": "REP-101" }
 ```
 
-Rules for editing a team: the description is required, up to 5000 characters. Each keyword needs a word of up to 50 characters and a whole-number weight from 1 to 10, with no word listed twice. The name and the Jira label cannot be changed. If the description changed, its embeddings are worked out again.
+Rules for teams: the name is up to 50 characters and cannot be used twice. The description is required, up to 5000 characters. If it changes, its embeddings are worked out again.
 
 ## 14. Errors
 
@@ -425,9 +468,9 @@ Every error has the same format. `fields` is there only for form errors.
 | Code | When |
 |---|---|
 | 400 | A form or choice is not valid |
-| 401 | Wrong or missing admin password |
-| 404 | No such report, team or route |
-| 409 | The report was already reviewed, or is not approved and cannot be retried |
+| 401 | Wrong email or password, or a missing, fake or old login token |
+| 404 | No such organization, report, team or route. Also used for another organization's data |
+| 409 | The organization name or email is already used, the team has unfinished reports, or the report was already reviewed, or is not approved and cannot be retried |
 | 429 | Too many requests |
 | 500 | A fault in the server. Details are logged, and the user sees only "Something went wrong" |
 
@@ -437,41 +480,48 @@ A Jira failure during approval is not an error reply. The report comes back as a
 
 | Risk | Protection |
 |---|---|
+| Seeing another organization's data | Every admin query filters by the organization in the login token. A test tries every route with another organization's login |
+| Faking a login | Tokens are signed with `JWT_SECRET` and last 8 hours |
+| A stolen database | Passwords are salted scrypt hashes. Jira tokens are encrypted, and the key is not in the database |
+| Making the server call other addresses | Only `https://*.atlassian.net` is accepted |
 | Secrets in Git | `.env` is ignored, and only `.env.example` is committed |
 | Jira token reaching the browser | Only the backend calls Jira |
 | Jira token sent without encryption | Addresses that do not start with `https://` are refused |
-| Guessing the admin password | 10 wrong passwords every 15 minutes |
-| Measuring reply time to guess the password | The comparison always takes the same time |
+| Guessing a password | 10 wrong passwords every 15 minutes |
+| Adding many organizations | 10 sign ups every 15 minutes |
 | Using up Jira's limits | 30 status checks a minute |
 | Flooding the app with reports | 20 reports every 15 minutes |
 | Setting hidden fields through the API | Only known form fields are copied |
 | Leaking internal details | Public replies hold only safe fields, and server faults are hidden |
 
-Limits are counted for each IP address and kept in memory, so restarting the backend clears them. Correct passwords do not count towards the password limit, but once it is reached, even the right password is refused until the time is up.
+Limits are counted for each IP address and kept in memory, so restarting the backend clears them. Correct passwords do not count, but once the limit is reached, even the right password is refused until the time is up.
 
-The browser keeps the admin password only until the tab is closed. The backend checks it on every admin call, so the sign-in screen is not the real protection.
+The browser keeps the login token only until the tab is closed. The backend checks it on every admin call, so the login page is not the real protection.
 
 Before putting Heimdall online:
 
-- Use HTTPS, because the password is sent with every admin request.
+- Use HTTPS, because passwords and login tokens are sent to the backend.
 - If it runs behind a proxy, set Express's `trust proxy`. Otherwise all visitors look like one person to the limits.
-- Use a long `ADMIN_PASSWORD`.
+- Confirm email addresses, so nobody can sign up with someone else's.
 
 ## 16. Frontend
 
 | Address | Page |
 |---|---|
-| `/` | Report a bug |
-| `/status` | Check a status. `/status?reference=REP-101` opens one directly |
+| `/` | What Heimdall does |
+| `/signup`, `/login` | Add an organization, or log in |
+| `/o/:slug` | Report a bug to that organization |
+| `/o/:slug/status` | Check a status. Add `?reference=REP-101` to open one directly |
 | `/admin` | Goes to `/admin/reports` |
 | `/admin/reports` | Reports, filtered by To review, Not in Jira yet, or All |
 | `/admin/reports/:reference` | Review one report |
-| `/admin/teams` | Edit teams |
+| `/admin/teams` | Manage teams |
+| `/admin/settings` | The report link and Jira |
 
 - **Form:** choosing "I test the product" shows the extra fields. If sending fails, the text stays in the form.
 - **Loading data:** `useLoad` gives each page its data, a waiting state, an error and a way to load again.
 - **Calling the backend:** `callApi` turns every failure into an error with a message, and field errors if there are any.
-- **Signing out:** if the backend refuses the password, the app signs out and asks again.
+- **Signing out:** if the backend refuses the login token, the app signs out and shows the login page.
 - **Accessibility:** labels, hints and errors are connected to their inputs, and errors are read out by screen readers.
 
 | Colour | Value | Used for |
@@ -492,7 +542,6 @@ Run these from the main project folder.
 |---|---|
 | `npm --prefix backend install` | Installs backend packages |
 | `npm --prefix frontend install` | Installs frontend packages |
-| `npm --prefix backend run seed` | Adds the starting teams |
 | `npm --prefix backend run dev` | Starts the backend, and restarts it when code changes |
 | `npm --prefix backend start` | Starts the backend without watching for changes |
 | `npm --prefix frontend run dev` | Starts the frontend on http://localhost:5173 |
@@ -503,57 +552,63 @@ Run these from the main project folder.
 
 ## 18. Tests
 
-There are 84 tests.
+There are 90 tests.
 
 | File in `backend/tests/` | Tests | What it checks |
 |---|---|---|
-| `adminReports.test.js` | 19 | Password, limits, approve, change team, duplicates, reject, retry, double clicks |
-| `jiraService.test.js` | 16 | Ticket content, login, status words, failures, timeouts, the fake Jira |
-| `teamMatcher.test.js` | 11 | Keywords, ties, whole words, punctuation |
+| `adminReports.test.js` | 16 | Login needed, approve, change team, duplicates, reject, retry, double clicks |
+| `jiraService.test.js` | 13 | Ticket content, login, status words, failures, timeouts, testing settings, the fake Jira |
+| `organizations.test.js` | 11 | Sign up, login, keeping organizations apart, Jira settings and the token |
+| `teamMatcher.test.js` | 10 | Shared words, ties, whole words, the order of the two steps |
 | `semanticMatcher.test.js` | 9 | Similarity, cut-offs, similar reports |
 | `validateReport.test.js` | 9 | Form checks for both kinds of reporter |
+| `adminTeams.test.js` | 8 | Listing, adding, editing and deleting teams |
 | `reportStatus.test.js` | 7 | Every status, Jira being down, no Jira details shown, the limit |
 | `submitReport.test.js` | 7 | Saving, model failure, references, the limit |
-| `adminTeams.test.js` | 6 | Listing and editing teams |
 
 - `testDatabase.js` is shared code. It stops at once if the database is not `heimdall_test`, because the tests delete data.
 - The tests use a fake model and a fake Jira. `app.locals` holds the model, Jira and limits, so a test can replace them.
 - The files run one at a time, because they share one database.
 - The frontend has no automated tests. It was clicked through in a real browser, using the fake Jira.
 
-Real Jira was also tested by hand with one ticket: a refusal followed by a retry, the ticket's content, a duplicate, and the `Open` status. `In Progress` and `Resolved` have been tested only with made-up Jira replies.
+Real Jira was tested by hand with one ticket, before each organization had its own settings: a refusal followed by a retry, the ticket's content, a duplicate, and the `Open` status. `In Progress` and `Resolved` have been tested only with made-up Jira replies.
 
 ## 19. Accuracy
 
 | Method, on 30 new bugs | Right team | Left for a person | Wrong team |
 |---|---|---|---|
-| Keywords alone | 11 | 18 | 1 |
-| **Keywords, then meaning** | **24 (80%)** | **5** | **1** |
+| Shared words alone | 16 | 11 | 3 |
+| Meaning alone | 23 | 5 | 2 |
+| **Meaning, then shared words** | **24 (80%)** | **3** | **3** |
 
 - The cut-offs were chosen with 15 other bugs, of which 13 were right. That number is not a fair measure, because the cut-offs were chosen to suit them.
-- The 30 test bugs were written before the measurement, and nothing was changed afterwards to suit them.
+- Nothing was changed after the measurement to suit the 30 test bugs. They had also been used once to measure the earlier keyword version.
+- That earlier version, with hand-picked keywords and weights, got 24 right, 5 left for a person and 1 wrong. The new version is as often right, but sends 2 more bugs to the wrong team. An admin checks every suggestion.
 - This is a small test with made-up bugs. Real reports may do better or worse.
-- The one wrong team was "I cannot type in the phone number box", sent to Mobile because of the keyword `phone`.
 
 ## 20. Design decisions
 
 | Decision | Why |
 |---|---|
 | An admin approves every report | Wrong or repeated reports never reach Jira |
-| Keywords before meaning | Keywords are simple, and the reason is easy to see |
+| Only a description for each team | Every organization would otherwise have to maintain keyword lists and guess weights |
+| Meaning before shared words | Meaning was right more often: 23 of 30 against 16 |
+| One admin, kept inside the organization | No separate users collection is needed yet |
+| Jira settings tested before saving | A typing mistake is found at once, not when the first bug is approved |
 | A local model instead of an AI service | No cost, no API key, and bug text stays on the server |
 | "Needs Triage" when unsure | Asking a person is better than sending a bug to the wrong team |
 | Compare sentence by sentence | One embedding for a whole description mixed its topics. This raised the tuning result from 5 to 13 of 15 |
 | Save the report before calling Jira | If Jira is down, nothing is lost |
 | Show the last known status | An old answer, marked as old, is better than an error |
-| A fake Jira | Anyone can try the project without an account |
-| No keyword `page` | The form asks for a page, so it matched almost any bug and sent payment bugs to Frontend |
+| A fake Jira | A new organization can try everything before connecting its own |
 
 ## 21. Known limitations
 
 - It is set up to run on your own computer and is not deployed.
-- There are no user accounts. All admins share one password.
-- Anyone who guesses a reference can see that report's status.
+- Each organization has one admin. There is no password reset, and email addresses are not confirmed.
+- Signing out forgets the login token in the browser, but a copied token works until its 8 hours are over.
+- Anyone with an organization's link who guesses a reference can see that report's status.
+- If an organization changes to another Jira site, links and statuses of its older tickets stop working.
 - Matching can be wrong, and works best in English.
 - If Jira creates a ticket but its reply is lost, a retry can create a second one.
 - The report list has no pages, and similar reports are compared one by one, so thousands of reports would be slow.
@@ -566,15 +621,13 @@ Real Jira was also tested by hand with one ticket: a refusal followed by a retry
 | Problem | Likely cause and fix |
 |---|---|
 | "Could not start the backend" and a MongoDB error | MongoDB is not running, or Atlas does not allow your IP address. Add it under Network Access |
-| Data goes into a database called `test` | `/heimdall` is missing from `MONGODB_URI`, before the `?` |
-| The Teams page is empty | Run the seed script |
-| "Wrong admin password" with the right password | Restart the backend after changing `.env` |
+| Data goes into a database called `test` | `/heimdall_orgs` is missing from `MONGODB_URI`, before the `?` |
+| "JWT_SECRET is missing in .env" | Add `JWT_SECRET` and `ENCRYPTION_KEY`, as shown in `.env.example` |
 | "Too many wrong passwords" | Wait 15 minutes, or restart the backend |
 | "Could not compare meanings" in the backend window | The model could not be loaded. The first use needs the internet |
-| "Missing in .env: ..." on a report | Fill in those settings, restart, and press "Try Jira again" |
+| "Unsupported state or unable to authenticate data" on a report | `ENCRYPTION_KEY` was changed. Enter the Jira token again in Settings |
 | "Jira replied with 400" | The project key is wrong, you may not create tickets there, or it has no `Bug` type. The message says more |
 | "Jira replied with 401" | The email or API token is wrong |
-| Old `DEMO-` reports show an old status in `real` mode | Those tickets do not exist in the real Jira |
 | "The server is not available" on the page | The backend is not running |
 
 ## 23. Words used in this project
@@ -586,7 +639,10 @@ Real Jira was also tested by hand with one ticket: a refusal followed by a retry
 | Embedding | A list of numbers that represents the meaning of a text |
 | Similarity | How alike two embeddings are, from about 0 to 1 |
 | Cut-off | The lowest score that counts |
-| Seed | Adding the starting data |
+| Organization | A company using Heimdall. Its data is kept apart from the others |
+| Slug | A name made safe for a link, such as `acme-shop` |
+| Hash | A one-way scramble of a password. It can be checked but not reversed |
+| Login token (JWT) | Signed text that proves who is logged in |
 | Middleware | Code that runs before a controller |
 | Rate limit | How often one person may do something |
 | Duplicate | A report about a bug that was already reported |

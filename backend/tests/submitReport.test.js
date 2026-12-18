@@ -4,7 +4,7 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { disconnectDB } from '../src/config/db.js';
 import Report from '../src/models/Report.js';
-import { connectTestDB, resetTestDB } from './testDatabase.js';
+import { ACME, connectTestDB, resetTestDB } from './testDatabase.js';
 
 const validReport = {
   reporterType: 'end-user',
@@ -13,13 +13,13 @@ const validReport = {
   pageOrDevice: 'Checkout',
 };
 
-const send = (body) => request(app).post('/api/reports').send(body);
+const send = (body) => request(app).post('/api/organizations/acme/reports').send(body);
 
 before(connectTestDB);
 beforeEach(async () => {
   await resetTestDB();
   app.locals.reportLimit = 1000;
-  app.locals.embed = async () => [1, 0]; // a fake model
+  app.locals.embed = async () => [0, 1]; // a fake model that always means payments
 });
 after(disconnectDB);
 
@@ -31,30 +31,35 @@ test('saves the report and returns only the reference', async () => {
 
   const saved = await Report.findOne({ reference: 'REP-101' });
   assert.equal(saved.team, 'Backend');
-  assert.equal(saved.matchMethod, 'keywords');
-  assert.equal(saved.score, 6);
+  assert.equal(saved.matchMethod, 'description');
+  assert.equal(saved.score, 1);
+  assert.equal(saved.matchReason, 'Closest to "Payments" (1.00). Shared words: payment');
+  assert.ok(saved.organizationId.equals(ACME));
   assert.equal(saved.reviewStatus, 'awaiting-review');
   assert.equal(saved.jiraStatus, 'pending');
-  assert.deepEqual([...saved.embedding], [1, 0]);
+  assert.deepEqual([...saved.embedding], [0, 1]);
 });
 
-test('uses the team descriptions when no keyword matches', async () => {
-  await send({ ...validReport, title: 'It closes', description: 'By itself' });
+test('uses shared words when the meaning is unclear', async () => {
+  app.locals.embed = async () => [0, 0];
+  await send({ ...validReport, title: 'My phone', description: 'It closes' });
 
   const saved = await Report.findOne();
   assert.equal(saved.team, 'Mobile');
-  assert.equal(saved.matchMethod, 'description');
+  assert.equal(saved.matchMethod, 'words');
 });
 
-test('still saves the report when the model fails', async () => {
+test('still saves the report, and uses shared words, when the model fails', async (t) => {
+  t.mock.method(console, 'error', () => {});
   app.locals.embed = async () => {
     throw new Error('model is broken');
   };
-  const response = await send({ ...validReport, title: 'It closes', description: 'By itself' });
+  const response = await send(validReport);
 
   assert.equal(response.status, 201);
   const saved = await Report.findOne();
-  assert.equal(saved.team, 'Needs Triage');
+  assert.equal(saved.team, 'Backend');
+  assert.equal(saved.matchMethod, 'words');
 });
 
 test('reports sent at the same time get different references', async () => {

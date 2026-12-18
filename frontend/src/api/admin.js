@@ -1,36 +1,33 @@
 import { callApi } from './client.js';
 
-// The password is kept only until this browser tab is closed.
-const STORAGE_KEY = 'heimdall-admin-password';
+// The login is kept only until this browser tab is closed.
+const STORAGE_KEY = 'heimdall-login';
 export const SIGNED_OUT = 'heimdall-signed-out';
 
-export const isSignedIn = () => sessionStorage.getItem(STORAGE_KEY) !== null;
+// The saved login: { token, organization: { name, slug } }, or null.
+export const getLogin = () => JSON.parse(sessionStorage.getItem(STORAGE_KEY));
 
 export function signOut() {
   sessionStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new Event(SIGNED_OUT)); // tells AdminLayout to ask again
+  window.dispatchEvent(new Event(SIGNED_OUT)); // tells AdminLayout to go to the login page
 }
+
+async function sendLogin(path, form) {
+  const login = await callApi(path, { method: 'POST', body: form });
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(login));
+}
+
+export const signUp = (form) => sendLogin('/auth/signup', form);
+export const logIn = (form) => sendLogin('/auth/login', form);
 
 async function callAdmin(path, options) {
   try {
-    const password = sessionStorage.getItem(STORAGE_KEY) ?? '';
     return await callApi(`/admin${path}`, {
       ...options,
-      headers: { 'x-admin-password': password },
+      headers: { Authorization: `Bearer ${getLogin()?.token}` },
     });
   } catch (error) {
     if (error.status === 401) signOut();
-    throw error;
-  }
-}
-
-// Try the password on a real admin route, and forget it again if that fails.
-export async function signIn(password) {
-  sessionStorage.setItem(STORAGE_KEY, password);
-  try {
-    await callAdmin('/teams');
-  } catch (error) {
-    sessionStorage.removeItem(STORAGE_KEY);
     throw error;
   }
 }
@@ -54,4 +51,12 @@ export const retryReport = (reference) =>
 
 export const listTeams = () => callAdmin('/teams');
 
+export const createTeam = (team) => callAdmin('/teams', { method: 'POST', body: team });
+
 export const updateTeam = (id, team) => callAdmin(`/teams/${id}`, { method: 'PUT', body: team });
+
+export const deleteTeam = (id) => callAdmin(`/teams/${id}`, { method: 'DELETE' });
+
+export const getSettings = () => callAdmin('/settings');
+
+export const updateJira = (jira) => callAdmin('/settings/jira', { method: 'PUT', body: jira });

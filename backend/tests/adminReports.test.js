@@ -4,14 +4,15 @@ import request from 'supertest';
 import app from '../src/app.js';
 import { disconnectDB } from '../src/config/db.js';
 import Report from '../src/models/Report.js';
-import { addReport, connectTestDB, resetTestDB } from './testDatabase.js';
+import Organization from '../src/models/Organization.js';
+import { ACME, addReport, connectTestDB, loginAs, resetTestDB } from './testDatabase.js';
 
-const PASSWORD = 'test-password';
+let jira; // our fake Jira
 let created; // the tickets our fake Jira was asked to make
 
-const get = (path) => request(app).get(`/api/admin${path}`).set('x-admin-password', PASSWORD);
+const get = (path) => request(app).get(`/api/admin${path}`).set('Authorization', loginAs(ACME));
 const post = (path, body) =>
-  request(app).post(`/api/admin${path}`).set('x-admin-password', PASSWORD).send(body);
+  request(app).post(`/api/admin${path}`).set('Authorization', loginAs(ACME)).send(body);
 
 const jiraFails = async () => {
   throw new Error('Jira did not reply within 10 seconds');
@@ -20,20 +21,18 @@ const jiraFails = async () => {
 before(connectTestDB);
 beforeEach(async () => {
   await resetTestDB();
-  process.env.ADMIN_PASSWORD = PASSWORD;
-  app.locals.passwordLimit = 1000;
   created = [];
-  app.locals.jira = {
+  jira = {
     createTicket: async (report, label) => {
       created.push({ reference: report.reference, label });
       return `HEIM-${created.length}`;
     },
-    ticketUrl: (key) => `https://example.atlassian.net/browse/${key}`,
   };
+  app.locals.jiraFor = () => jira;
 });
 after(disconnectDB);
 
-test('every admin route refuses a missing or wrong password', async () => {
+test('every admin route refuses a missing or fake login', async () => {
   const routes = [
     ['get', '/reports'],
     ['get', '/reports/REP-101'],
@@ -42,46 +41,25 @@ test('every admin route refuses a missing or wrong password', async () => {
     ['post', '/reports/REP-101/reject'],
     ['post', '/reports/REP-101/retry'],
     ['get', '/teams'],
+    ['post', '/teams'],
     ['put', '/teams/123'],
+    ['delete', '/teams/123'],
+    ['get', '/settings'],
+    ['put', '/settings/jira'],
   ];
   await addReport('REP-101');
 
   for (const [method, path] of routes) {
     const missing = await request(app)[method](`/api/admin${path}`);
-    const wrong = await request(app)[method](`/api/admin${path}`).set('x-admin-password', 'no');
-    assert.equal(missing.status, 401, `${method} ${path} without a password`);
-    assert.equal(wrong.status, 401, `${method} ${path} with a wrong password`);
+    const fake = await request(app)[method](`/api/admin${path}`).set('Authorization', 'Bearer no');
+    assert.equal(missing.status, 401, `${method} ${path} without a login`);
+    assert.equal(fake.status, 401, `${method} ${path} with a fake login`);
   }
   assert.equal((await Report.findOne()).reviewStatus, 'awaiting-review');
 });
 
-test('nobody is an admin when no password is set', async (t) => {
-  t.mock.method(console, 'error', () => {});
-  process.env.ADMIN_PASSWORD = '';
-
-  const response = await request(app).get('/api/admin/reports').set('x-admin-password', '');
-  assert.equal(response.status, 401);
-});
-
-test('too many wrong passwords are refused, even if the next one is right', async () => {
-  app.locals.passwordLimit = 1;
-  const guess = () => request(app).get('/api/admin/reports').set('x-admin-password', 'guess');
-  await guess();
-
-  assert.equal((await guess()).status, 429);
-  assert.equal((await get('/reports')).status, 429);
-});
-
-test('other mistakes by an admin do not count as wrong passwords', async () => {
-  const left = async () => Number((await get('/reports/REP-999')).headers['ratelimit-remaining']);
-  const before = await left();
-  await left();
-
-  assert.ok(before > 0);
-  assert.equal(await left(), before);
-});
-
 test('lists reports, newest first, with the link and the report count', async () => {
+  await Organization.updateOne({ _id: ACME }, { 'jira.baseUrl': 'https://example.atlassian.net' });
   await addReport('REP-101', {
     reviewStatus: 'approved',
     jiraKey: 'HEIM-9',
@@ -97,7 +75,7 @@ test('lists reports, newest first, with the link and the report count', async ()
   assert.deepEqual(body.map((report) => report.reference), ['REP-102', 'REP-101']);
   assert.equal(body[1].jiraUrl, 'https://example.atlassian.net/browse/HEIM-9');
   assert.equal(body[1].reportCount, 2);
-  assert.equal(body[1].matchReason, 'Matched keywords: payment');
+  assert.equal(body[1].matchReason, 'Closest to "Payments" (0.90)');
   assert.equal(body[1].embedding, undefined);
 });
 
@@ -133,7 +111,7 @@ test('the admin can change the team while approving, and the reason says so', as
   assert.equal(body.team, 'Mobile');
   assert.equal(
     body.matchReason,
-    'Chosen by an admin. The suggestion was Backend: Matched keywords: payment',
+    'Chosen by an admin. The suggestion was Backend: Closest to "Payments" (0.90)',
   );
   assert.equal(created[0].label, 'team-mobile');
 });
@@ -155,8 +133,8 @@ test('refuses an unknown team and leaves the report waiting', async () => {
 });
 
 test('when Jira fails the report stays pending, and retry then works', async () => {
-  const workingJira = app.locals.jira.createTicket;
-  app.locals.jira.createTicket = jiraFails;
+  const workingJira = jira.createTicket;
+  jira.createTicket = jiraFails;
   await addReport('REP-101');
 
   const failed = await post('/reports/REP-101/approve');
@@ -165,7 +143,7 @@ test('when Jira fails the report stays pending, and retry then works', async () 
   assert.equal(failed.body.jiraStatus, 'pending');
   assert.equal(failed.body.lastError, 'Jira did not reply within 10 seconds');
 
-  app.locals.jira.createTicket = workingJira;
+  jira.createTicket = workingJira;
   const retried = await post('/reports/REP-101/retry');
   assert.equal(retried.body.jiraStatus, 'created');
   assert.equal(retried.body.lastError, null);

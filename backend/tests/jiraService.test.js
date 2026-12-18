@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
-import { chooseJira } from '../src/services/chooseJira.js';
+import { test } from 'node:test';
 import * as demoJira from '../src/services/demoJiraService.js';
-import * as realJira from '../src/services/jiraService.js';
+import { connectJira, testJira } from '../src/services/jiraService.js';
 import { buildTicket } from '../src/services/jiraTicket.js';
 
 // These tests replace fetch, so they never contact the real Jira.
@@ -19,7 +18,7 @@ const report = {
   environment: 'staging',
   severity: 'high',
   team: 'Backend',
-  matchReason: 'Matched keywords: payment',
+  matchReason: 'Closest to "Payments" (0.90)',
 };
 
 // Make fetch give this reply, and return a record of the calls it receives.
@@ -28,12 +27,13 @@ function fakeReply(t, status, body) {
   return mock.mock;
 }
 
-beforeEach(() => {
-  process.env.JIRA_BASE_URL = 'https://example.atlassian.net';
-  process.env.JIRA_EMAIL = 'me@example.com';
-  process.env.JIRA_API_TOKEN = 'secret-token';
-  process.env.JIRA_PROJECT_KEY = 'HEIM';
-});
+const settings = {
+  baseUrl: 'https://example.atlassian.net',
+  email: 'me@example.com',
+  token: 'secret-token',
+  projectKey: 'HEIM',
+};
+const realJira = connectJira(settings);
 
 test('the ticket has the right project, type, title and labels', () => {
   const { fields } = buildTicket(report, 'team-backend', 'HEIM');
@@ -53,7 +53,7 @@ test('the description has the whole report and the match reason, with no empty t
   for (const text of ['First line', 'Second line', 'Click Pay', 'staging', 'high']) {
     assert.ok(texts.includes(text), `missing: ${text}`);
   }
-  assert.ok(texts.includes('Backend: Matched keywords: payment'));
+  assert.ok(texts.includes('Backend: Closest to "Payments" (0.90)'));
   assert.ok(texts.every((text) => text.trim() !== ''));
 });
 
@@ -134,47 +134,28 @@ test('refuses a reply that has no ticket key', async (t) => {
   await assert.rejects(realJira.createTicket(report, 'team-backend'), /did not return a ticket key/);
 });
 
-test('says which settings are missing, and calls nothing', async (t) => {
-  const fetchMock = fakeReply(t, 201, { key: 'HEIM-12' });
-  process.env.JIRA_API_TOKEN = '';
+test('testing the settings accepts a space that has the Bug type', async (t) => {
+  const fetchMock = fakeReply(t, 200, { issueTypes: [{ name: 'Task' }, { name: 'Bug' }] });
+  await testJira(settings);
 
-  await assert.rejects(
-    realJira.createTicket(report, 'team-backend'),
-    /Missing in .env: JIRA_API_TOKEN/,
-  );
-  assert.equal(fetchMock.callCount(), 0);
+  const [url] = fetchMock.calls[0].arguments;
+  assert.equal(url.href, 'https://example.atlassian.net/rest/api/3/project/HEIM');
 });
 
-test('never sends the token without encryption', async (t) => {
-  const fetchMock = fakeReply(t, 201, { key: 'HEIM-12' });
-  process.env.JIRA_BASE_URL = 'http://example.atlassian.net';
+test('testing the settings fails without the Bug type or with a wrong token', async (t) => {
+  fakeReply(t, 200, { issueTypes: [{ name: 'Task' }] });
+  await assert.rejects(testJira(settings), /no "Bug" work type/);
 
-  await assert.rejects(realJira.createTicket(report, 'team-backend'), /must start with https/);
-  assert.equal(fetchMock.callCount(), 0);
+  t.mock.restoreAll();
+  fakeReply(t, 401, {});
+  await assert.rejects(testJira(settings), /Jira replied with 401/);
 });
 
-test('builds the link for admins', () => {
-  assert.equal(realJira.ticketUrl('HEIM-12'), 'https://example.atlassian.net/browse/HEIM-12');
-});
-
-test('the fake Jira is clearly fake and contacts nothing', async (t) => {
-  const fetchMock = fakeReply(t, 500, {});
-  const log = t.mock.method(console, 'log', () => {});
+test('the fake Jira contacts nobody and gives an obviously fake key', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const fetchMock = fakeReply(t, 200, {});
 
   assert.equal(await demoJira.createTicket(report, 'team-backend'), 'DEMO-101');
-  assert.match(log.mock.calls[0].arguments[0], /FAKE JIRA/);
   assert.equal(await demoJira.getTicketStatus('DEMO-101'), 'Open');
-  assert.equal(demoJira.ticketUrl('DEMO-101'), null);
   assert.equal(fetchMock.callCount(), 0);
-});
-
-test('JIRA_MODE chooses the fake or the real Jira', () => {
-  assert.equal(chooseJira(), demoJira);
-  assert.equal(chooseJira('demo'), demoJira);
-  assert.equal(chooseJira('real'), realJira);
-  assert.throws(() => chooseJira('reel'), /must be "demo" or "real"/);
-});
-
-test('the fake and the real Jira have the same functions', () => {
-  assert.deepEqual(Object.keys(demoJira).sort(), Object.keys(realJira).sort());
 });

@@ -1,6 +1,6 @@
 // New bugs, used only to measure accuracy. They were written before the first
 // measurement, and nothing was tuned to suit them. Keep it that way: if you change
-// a keyword, description or cut-off because of a bug in this list, the result is no
+// a description, common word or cut-off because of a bug in this list, the result is no
 // longer a fair measure.
 //
 // "team" is where a person would send the bug.

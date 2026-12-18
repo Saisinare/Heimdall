@@ -4,6 +4,7 @@ import {
   MIN_TEAM_LEAD,
   MIN_TEAM_SIMILARITY,
 } from '../config/matching.js';
+import { splitSentences } from './embeddingService.js';
 import { NEEDS_TRIAGE } from './teamMatcher.js';
 
 // How alike two embeddings are: multiply them number by number and add it all up.
@@ -15,15 +16,21 @@ export function similarity(a, b) {
 
 // A team's score is its best matching sentence, because a bug is usually
 // about only one of the things the team does.
-export function scoreDescription(bugEmbedding, team) {
-  const scores = team.descriptionEmbeddings.map((sentence) => similarity(bugEmbedding, sentence));
-  return Math.max(0, ...scores);
+export function closestSentence(bugEmbedding, team) {
+  const sentences = splitSentences(team.description);
+  let best = { name: team.name, score: 0, sentence: '' };
+
+  team.descriptionEmbeddings.forEach((embedding, i) => {
+    const score = similarity(bugEmbedding, embedding);
+    if (score > best.score) best = { name: team.name, score, sentence: sentences[i] };
+  });
+  return best;
 }
 
 // Choose the team whose description is closest in meaning to the bug.
 export function matchByDescription(bugEmbedding, teams) {
   const results = teams
-    .map((team) => ({ name: team.name, score: scoreDescription(bugEmbedding, team) }))
+    .map((team) => closestSentence(bugEmbedding, team))
     .sort((a, b) => b.score - a.score);
 
   const [best, second] = results;
@@ -33,7 +40,7 @@ export function matchByDescription(bugEmbedding, teams) {
       team: NEEDS_TRIAGE,
       matchMethod: 'none',
       score: best?.score ?? 0,
-      matchReason: 'No keywords or team descriptions were close enough',
+      matchReason: 'No team description was close enough',
     };
   }
 
@@ -50,7 +57,7 @@ export function matchByDescription(bugEmbedding, teams) {
     team: best.name,
     matchMethod: 'description',
     score: best.score,
-    matchReason: `Closest to the ${best.name} description (similarity ${best.score.toFixed(2)})`,
+    matchReason: `Closest to "${best.sentence}" (${best.score.toFixed(2)})`,
   };
 }
 

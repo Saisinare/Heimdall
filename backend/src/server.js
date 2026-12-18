@@ -4,6 +4,14 @@ import { embed } from './services/embeddingService.js';
 
 const port = process.env.PORT || 5000;
 
+// Logins and Jira tokens are not safe without these, so do not start.
+for (const name of ['JWT_SECRET', 'ENCRYPTION_KEY']) {
+  if (!process.env[name]) {
+    console.error(`Could not start the backend: ${name} is missing in .env`);
+    process.exit(1);
+  }
+}
+
 // Connect to the database first, so the app never accepts a report it cannot save.
 try {
   await connectDB();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { submitReport } from '../api/reports.js';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
@@ -22,7 +22,7 @@ const REPORTERS = [
   { value: 'tester', label: 'I test the product', note: 'Adds steps, results and severity' },
 ];
 
-function Thanks({ reference, onAgain }) {
+function Thanks({ slug, reference, onAgain }) {
   return (
     <section className="max-w-xl space-y-6" aria-live="polite">
       <h1 className="text-3xl font-semibold tracking-tight">Thank you, we have your report</h1>
@@ -33,7 +33,7 @@ function Thanks({ reference, onAgain }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button onClick={onAgain}>Report another bug</Button>
-        <Link to={`/status?reference=${reference}`} className="font-medium text-accent underline">
+        <Link to={`/o/${slug}/status?reference=${reference}`} className="font-medium text-accent underline">
           Check its status
         </Link>
       </div>
@@ -42,6 +42,7 @@ function Thanks({ reference, onAgain }) {
 }
 
 export default function ReportPage() {
+  const { slug, name: organizationName } = useOutletContext(); // from PublicLayout
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
@@ -64,7 +65,7 @@ export default function ReportPage() {
     setSending(true);
     setError(null);
     try {
-      const saved = await submitReport(form);
+      const saved = await submitReport(slug, form);
       setReference(saved.reference);
       setForm(EMPTY_FORM);
     } catch (failure) {
@@ -74,14 +75,19 @@ export default function ReportPage() {
     }
   }
 
-  if (reference) return <Thanks reference={reference} onAgain={() => setReference('')} />;
+  if (reference) {
+    return <Thanks slug={slug} reference={reference} onAgain={() => setReference('')} />;
+  }
 
   return (
     <form onSubmit={handleSubmit} className="max-w-2xl space-y-7">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Report a bug</h1>
+        <h1 className="text-3xl font-semibold tracking-tight wrap-break-word">
+          Report a bug to {organizationName}
+        </h1>
         <p className="mt-2 text-muted">
-          Tell us what went wrong. We will send it to the right team and give you a reference.
+          Tell us what went wrong. We will pass it to the right team and give you a
+          reference.
         </p>
       </div>
 

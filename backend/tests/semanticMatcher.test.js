@@ -15,7 +15,11 @@ import {
 // These tests use tiny made-up embeddings, so they need no model or download.
 // The bug is [1, 0], so a team or report [x, 0] has a similarity of exactly x.
 const bug = [1, 0];
-const team = (name, score) => ({ name, descriptionEmbeddings: [[score, 0]] });
+const team = (name, score) => ({
+  name,
+  description: `${name} bugs`,
+  descriptionEmbeddings: [[score, 0]],
+});
 const report = (reference, score) => ({ reference, embedding: [score, 0] });
 
 test('similarity is 1 for the same meaning and 0 for unrelated', () => {
@@ -35,16 +39,21 @@ test('picks the team with the closest description and says why', () => {
     team: 'Backend',
     matchMethod: 'description',
     score: 0.9,
-    matchReason: 'Closest to the Backend description (similarity 0.90)',
+    matchReason: 'Closest to "Backend bugs" (0.90)',
   });
 });
 
 test('uses the best matching sentence of a description', () => {
-  const backend = { name: 'Backend', descriptionEmbeddings: [[0, 1], [0.9, 0]] };
+  const backend = {
+    name: 'Backend',
+    description: 'Emails. Payments',
+    descriptionEmbeddings: [[0, 1], [0.9, 0]],
+  };
   const result = matchByDescription(bug, [team('Frontend', 0.5), backend]);
 
   assert.equal(result.team, 'Backend');
   assert.equal(result.score, 0.9);
+  assert.match(result.matchReason, /Payments/);
 });
 
 test('needs triage when no description is close enough', () => {
@@ -67,7 +76,7 @@ test('needs triage when the top two teams are too close', () => {
 test('needs triage when there are no teams or no embeddings yet', () => {
   assert.equal(matchByDescription(bug, []).team, 'Needs Triage');
   assert.equal(
-    matchByDescription(bug, [{ name: 'Backend', descriptionEmbeddings: [] }]).team,
+    matchByDescription(bug, [{ name: 'Backend', description: 'Payments', descriptionEmbeddings: [] }]).team,
     'Needs Triage',
   );
 });
