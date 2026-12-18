@@ -36,8 +36,8 @@ function Folder({ title, className, children }) {
 
 export default function HeroCards() {
   return (
-    <div aria-hidden="true" className="pointer-events-none select-none">
-      <div className="absolute top-14 left-[4%] hidden lg:block">
+    <div aria-hidden="true" className="pointer-events-none text-left select-none">
+      <div className="absolute top-14 left-[4%] hidden xl:block">
         <p className="w-52 -rotate-3 bg-note p-5 pt-8 pb-14 font-note text-lg leading-snug shadow-xl shadow-ink/10">
           I was charged twice, but my order never went through!
         </p>
@@ -49,9 +49,9 @@ export default function HeroCards() {
         </span>
       </div>
 
-      <div className="absolute top-16 right-[4%] hidden w-64 rotate-6 lg:block">
+      <div className="absolute top-16 right-[4%] hidden w-64 rotate-6 xl:block">
         <div className="card p-5">
-          <p className="text-lg font-medium">To review</p>
+          <p className="pl-4 text-lg font-medium">To review</p>
           <div className="mt-4 rounded-xl border border-line p-3 text-sm">
             <p className="font-medium">App closes by itself</p>
             <p className="mt-1 text-muted">Suggested team</p>
@@ -67,7 +67,7 @@ export default function HeroCards() {
 
       <Folder
         title="Today’s reports"
-        className="inset-x-0 -bottom-6 mx-auto w-80 rotate-2 lg:right-auto lg:left-[4%] lg:mx-0"
+        className="inset-x-0 -bottom-6 mx-auto w-80 rotate-2 xl:right-auto xl:left-[4%] xl:mx-0"
       >
         <div className="space-y-3">
           {REPORTS.map(({ title, team, status, width }) => (
@@ -85,7 +85,7 @@ export default function HeroCards() {
         </div>
       </Folder>
 
-      <Folder title="Your teams" className="right-[4%] -bottom-6 hidden w-80 -rotate-3 lg:block">
+      <Folder title="Your teams" className="right-[4%] -bottom-6 hidden w-80 -rotate-3 xl:block">
         <div className="flex justify-between">
           {TEAMS.map(({ name, tilt, icon }) => (
             <div key={name} className={`card grid size-22 place-items-center p-3 ${tilt}`}>
