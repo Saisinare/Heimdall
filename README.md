@@ -73,18 +73,29 @@ frontend/
 
 ## Setup
 
-You need Node.js 22 or newer, and MongoDB running on your computer.
+You need Node.js 22 or newer, and a MongoDB database. This project uses a free [MongoDB Atlas](https://cloud.mongodb.com) cluster, but MongoDB on your own computer works too.
 
-```
-npm --prefix backend install
-npm --prefix frontend install
-```
+1. Install the packages:
 
-Copy `backend/.env.example` to `backend/.env`, then add the starting teams:
+   ```
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
 
-```
-npm --prefix backend run seed
-```
+2. Copy `backend/.env.example` to `backend/.env`.
+
+3. Set `MONGODB_URI` in `backend/.env`. For Atlas:
+   - Create a database user, and add your IP address under Network Access.
+   - Copy the connection string from Connect > Drivers.
+   - Add `/heimdall` before the `?`. Without it, the data goes into a database called `test`.
+
+4. Add the starting teams:
+
+   ```
+   npm --prefix backend run seed
+   ```
+
+Never commit `backend/.env`. It holds your passwords, and Git already ignores it.
 
 ## Run
 
