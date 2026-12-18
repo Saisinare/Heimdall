@@ -161,6 +161,9 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/pages/AdminTeamsPage.jsx` | All teams |
 | `src/components/AdminLayout.jsx` | Sends visitors to the login page, or shows the admin menu |
 | `src/components/PublicLayout.jsx` | Finds the organization in the link for the public pages |
+| `src/components/Logo.jsx` | The logo, alone or on a white tile |
+| `src/components/PageTitle.jsx` | A page heading with an optional grey second line |
+| `src/components/HeroCards.jsx` | The paper cards on the home page. Decoration only |
 | `src/components/NewTeam.jsx` | The form that adds a team |
 | `src/components/TeamEditor.jsx` | The form for one team |
 | `src/components/Field.jsx` | A label, input, hint and error |
