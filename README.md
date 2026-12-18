@@ -142,6 +142,17 @@ Open http://localhost:5173.
 | Route | Who | What it does |
 |---|---|---|
 | `POST /api/reports` | Anyone | Submits a bug and returns `{ "reference": "REP-101" }` |
+| `GET /api/reports/:reference/status` | Anyone | Returns the reference, the status and `upToDate`, which is `false` if Jira could not be reached |
+| `GET /api/admin/reports` | Admin | Lists all reports |
+| `GET /api/admin/reports/:reference` | Admin | One report, with similar earlier reports |
+| `POST /api/admin/reports/:reference/approve` | Admin | Creates the Jira ticket. Send `{ "team": "Mobile" }` to change the team |
+| `POST /api/admin/reports/:reference/duplicate` | Admin | Links it to `{ "originalReference": "REP-101" }` |
+| `POST /api/admin/reports/:reference/reject` | Admin | Closes it with no ticket |
+| `POST /api/admin/reports/:reference/retry` | Admin | Tries Jira again. Does nothing if there is already a ticket |
+| `GET /api/admin/teams` | Admin | Lists the teams |
+| `PUT /api/admin/teams/:id` | Admin | Changes a team's keywords and description |
+
+Admin routes need the password from `ADMIN_PASSWORD`, sent in the `x-admin-password` header. If it is not set, nobody can use them.
 
 Every error has the same format. Form errors also say what is wrong with each field:
 
