@@ -13,3 +13,29 @@ export const limitReports = rateLimit({
     next(httpError(429, 'Too many reports. Please try again in a few minutes'));
   },
 });
+
+// Each status check can call Jira, so one person must not be able to use up
+// the number of calls Jira allows us.
+export const limitStatusChecks = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  limit: (req) => req.app.locals.statusLimit,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next) => {
+    next(httpError(429, 'Too many checks. Please try again in a minute'));
+  },
+});
+
+// Makes guessing the admin password too slow to work. Only wrong passwords (401)
+// count, so an admin doing normal work is never stopped.
+export const limitPasswordGuesses = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: (req) => req.app.locals.passwordLimit,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode !== 401,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next) => {
+    next(httpError(429, 'Too many wrong passwords. Try again in 15 minutes'));
+  },
+});

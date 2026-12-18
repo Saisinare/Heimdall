@@ -13,6 +13,7 @@ const withTicket = { reviewStatus: 'approved', jiraStatus: 'created', jiraKey: '
 before(connectTestDB);
 beforeEach(async () => {
   await resetTestDB();
+  app.locals.statusLimit = 1000;
   app.locals.jira = { getTicketStatus: async () => 'In Progress' };
 });
 after(disconnectDB);
@@ -62,6 +63,21 @@ test('a duplicate shows the status of the original, under its own reference', as
     status: 'In Progress',
     upToDate: true,
   });
+});
+
+test('too many checks from one person are refused, without asking Jira', async () => {
+  let calls = 0;
+  app.locals.jira.getTicketStatus = async () => {
+    calls += 1;
+    return 'Open';
+  };
+  app.locals.statusLimit = 1;
+  await addReport('REP-101', withTicket);
+
+  await getStatus('REP-101');
+  const callsBefore = calls;
+  assert.equal((await getStatus('REP-101')).status, 429);
+  assert.equal(calls, callsBefore);
 });
 
 test('accepts a reference in lower case, and says when there is no such report', async () => {

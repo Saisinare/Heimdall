@@ -21,6 +21,7 @@ before(connectTestDB);
 beforeEach(async () => {
   await resetTestDB();
   process.env.ADMIN_PASSWORD = PASSWORD;
+  app.locals.passwordLimit = 1000;
   created = [];
   app.locals.jira = {
     createTicket: async (report, label) => {
@@ -60,6 +61,24 @@ test('nobody is an admin when no password is set', async (t) => {
 
   const response = await request(app).get('/api/admin/reports').set('x-admin-password', '');
   assert.equal(response.status, 401);
+});
+
+test('too many wrong passwords are refused, even if the next one is right', async () => {
+  app.locals.passwordLimit = 1;
+  const guess = () => request(app).get('/api/admin/reports').set('x-admin-password', 'guess');
+  await guess();
+
+  assert.equal((await guess()).status, 429);
+  assert.equal((await get('/reports')).status, 429);
+});
+
+test('other mistakes by an admin do not count as wrong passwords', async () => {
+  const left = async () => Number((await get('/reports/REP-999')).headers['ratelimit-remaining']);
+  const before = await left();
+  await left();
+
+  assert.ok(before > 0);
+  assert.equal(await left(), before);
 });
 
 test('lists reports, newest first, with the link and the report count', async () => {

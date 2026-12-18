@@ -9,11 +9,12 @@ import {
 } from '../controllers/adminReportController.js';
 import { listTeams, updateTeam } from '../controllers/adminTeamController.js';
 import { adminAuth } from '../middleware/adminAuth.js';
+import { limitPasswordGuesses } from '../middleware/rateLimit.js';
 
 const router = Router();
 
 // This comes first, so every route below needs the admin password.
-router.use(adminAuth);
+router.use(limitPasswordGuesses, adminAuth);
 
 router.get('/reports', listReports);
 router.get('/reports/:reference', getReport);

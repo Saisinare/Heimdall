@@ -11,6 +11,8 @@ const app = express();
 app.locals.embed = embed;
 app.locals.jira = chooseJira(process.env.JIRA_MODE || 'demo');
 app.locals.reportLimit = 20; // reports one person can send every 15 minutes
+app.locals.statusLimit = 30; // status checks one person can make every minute
+app.locals.passwordLimit = 10; // wrong admin passwords allowed every 15 minutes
 
 app.use(express.json()); // lets us read JSON sent by the frontend
 
