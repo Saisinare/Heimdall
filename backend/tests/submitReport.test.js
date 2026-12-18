@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
-import { connectDB, disconnectDB } from '../src/config/db.js';
-import Counter from '../src/models/Counter.js';
+import { disconnectDB } from '../src/config/db.js';
 import Report from '../src/models/Report.js';
-import Team from '../src/models/Team.js';
-
-const TEST_DB = 'heimdall_test';
+import { connectTestDB, resetTestDB } from './testDatabase.js';
 
 const validReport = {
   reporterType: 'end-user',
@@ -19,42 +15,12 @@ const validReport = {
 
 const send = (body) => request(app).post('/api/reports').send(body);
 
-before(async () => {
-  await connectDB(TEST_DB);
-  // These tests delete data, so stop at once if this is not the test database.
-  assert.equal(mongoose.connection.name, TEST_DB);
-  await Report.init(); // make sure the "unique reference" rule is in place
-});
-
+before(connectTestDB);
 beforeEach(async () => {
+  await resetTestDB();
   app.locals.reportLimit = 1000;
   app.locals.embed = async () => [1, 0]; // a fake model
-
-  await Promise.all([Report.deleteMany(), Team.deleteMany(), Counter.deleteMany()]);
-  await Promise.all([
-    Counter.create({ _id: 'report', lastNumber: 100 }),
-    Team.create([
-      {
-        name: 'Backend',
-        jiraLabel: 'team-backend',
-        description: 'Payments',
-        keywords: [
-          { word: 'payment', weight: 3 },
-          { word: '500', weight: 3 },
-        ],
-        descriptionEmbeddings: [[0, 1]],
-      },
-      {
-        name: 'Mobile',
-        jiraLabel: 'team-mobile',
-        description: 'Phone app',
-        keywords: [{ word: 'android', weight: 3 }],
-        descriptionEmbeddings: [[1, 0]],
-      },
-    ]),
-  ]);
 });
-
 after(disconnectDB);
 
 test('saves the report and returns only the reference', async () => {
