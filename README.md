@@ -34,6 +34,18 @@ Each team has keywords with points. "Payment fails with a 500 error" matches Bac
 - Only whole words count, so `app` does not match "happened". It also means `payment` does not match "payments".
 - Each keyword counts once per report.
 
+#### How meaning matching works
+
+When keywords do not settle it, a small model (`all-MiniLM-L6-v2`) turns the bug into a list of numbers that represents its meaning. Texts with similar meanings get similar numbers. The model runs inside the backend, so there is no API key. It is downloaded once, the first time it is needed.
+
+- The bug is compared with each sentence of a team's description, and the best sentence is the team's score.
+- A team is chosen only if its score is high enough and clearly ahead of the second team. The cut-offs are in `backend/src/config/matching.js`.
+- The same numbers are used to find earlier reports about the same issue.
+
+Descriptions work best with one kind of problem in each sentence, such as "An email was not sent."
+
+`npm --prefix backend run accuracy` shows the scores for a few sample bugs. Those samples were used to choose the cut-offs, so they are not a fair measure of accuracy.
+
 ### 2. Admin review
 
 The admin sees the suggested team, the reason for it and similar earlier reports, then chooses one:
