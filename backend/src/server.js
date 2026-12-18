@@ -1,5 +1,6 @@
 import app from './app.js';
 import { connectDB } from './config/db.js';
+import { embed } from './services/embeddingService.js';
 
 const port = process.env.PORT || 5000;
 
@@ -14,3 +15,8 @@ try {
   console.error('Could not start the backend:', error.message);
   process.exit(1);
 }
+
+// Load the model now, so the first person to report a bug does not wait for it.
+embed('warm up')
+  .then(() => console.log('Semantic model ready'))
+  .catch((error) => console.error('Could not load the semantic model:', error.message));
