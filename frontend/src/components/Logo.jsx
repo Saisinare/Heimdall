@@ -12,8 +12,8 @@ export default function Logo({ className = 'size-7' }) {
 // The logo on a white tile, like an app icon.
 export function LogoTile() {
   return (
-    <span className="card mx-auto grid size-18 place-items-center">
-      <Logo className="size-10" />
+    <span className="card mx-auto grid size-14 place-items-center">
+      <Logo className="size-8" />
     </span>
   );
 }

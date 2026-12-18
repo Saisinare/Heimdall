@@ -52,7 +52,7 @@ function StatusResult({ slug, reference }) {
   return (
     <section aria-live="polite" className="card p-6 sm:p-10">
       <p className="text-muted">{data.reference}</p>
-      <h2 className="mt-1 text-3xl font-medium tracking-tight">{data.status}</h2>
+      <h2 className="mt-1 text-2xl font-medium tracking-tight">{data.status}</h2>
       <p className="mt-1">{MEANING[data.status]}</p>
       <Progress status={data.status} />
       {!data.upToDate && (

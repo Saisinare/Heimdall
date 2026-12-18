@@ -31,7 +31,7 @@ function Thanks({ slug, reference, onAgain }) {
       <PageTitle faded="we have your report">Thank you</PageTitle>
       <div className="card p-8">
         <p className="text-muted">Your reference</p>
-        <p className="mt-1 text-5xl font-medium tracking-tight">{reference}</p>
+        <p className="mt-1 text-3xl font-medium tracking-tight">{reference}</p>
         <p className="mt-4">Write this down. You need it to check what happens next.</p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
