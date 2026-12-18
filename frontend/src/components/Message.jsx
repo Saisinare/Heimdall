@@ -9,7 +9,7 @@ export default function Message({ kind = 'error', children }) {
   return (
     <div
       role={kind === 'error' ? 'alert' : 'status'}
-      className={`rounded-md border px-4 py-3 ${STYLES[kind]}`}
+      className={`rounded-xl border px-4 py-3 ${STYLES[kind]}`}
     >
       {children}
     </div>

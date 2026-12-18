@@ -8,7 +8,7 @@ export default function Button({ look = 'primary', type = 'button', className = 
   return (
     <button
       type={type}
-      className={`cursor-pointer rounded-md px-4 py-2.5 font-medium transition-colors
+      className={`cursor-pointer rounded-xl px-5 py-2.5 font-medium transition-colors
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
         disabled:cursor-not-allowed disabled:opacity-60 ${STYLES[look]} ${className}`}
       {...props}
