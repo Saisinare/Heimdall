@@ -19,7 +19,7 @@ export const startingTeams = [
       { word: 'menu', weight: 2 },
       { word: 'font', weight: 2 },
       { word: 'image', weight: 2 },
-      { word: 'page', weight: 1 },
+      // Not "page": the form asks for a page, so it would match almost any bug.
     ],
   },
   {
