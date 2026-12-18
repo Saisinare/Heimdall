@@ -26,13 +26,14 @@ export async function embed(text) {
 
 // Embed each sentence of a team description separately. One embedding for the
 // whole text would blur its topics together and match bugs less well.
-export async function embedDescription(description) {
+// Tests pass a fake "embedText" instead of the real model.
+export async function embedDescription(description, embedText = embed) {
   const sentences = description
     .split(/[.!?\n]+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence !== '');
 
   const embeddings = [];
-  for (const sentence of sentences) embeddings.push(await embed(sentence));
+  for (const sentence of sentences) embeddings.push(await embedText(sentence));
   return embeddings;
 }
