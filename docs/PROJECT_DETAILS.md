@@ -161,9 +161,14 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/pages/AdminTeamsPage.jsx` | All teams |
 | `src/components/AdminLayout.jsx` | Sends visitors to the login page, or shows the admin menu |
 | `src/components/PublicLayout.jsx` | Finds the organization in the link for the public pages |
+| `src/components/Icon.jsx` | The small line icons |
+| `src/waves.svg` | The soft waves behind every page |
 | `src/components/Logo.jsx` | The logo, alone or on a white tile |
 | `src/components/PageTitle.jsx` | A page heading with an optional grey second line |
-| `src/components/HeroCards.jsx` | The paper cards on the home page. Decoration only |
+| `src/components/landing/` | One file for each part of the home page, such as `Hero.jsx` and `Features.jsx` |
+| `src/components/landing/Reveal.jsx` | Adds the class `seen` when its content scrolls into view |
+| `src/components/landing/Words.jsx` | Text whose words appear one after another |
+| `src/landing.css` | All the home page movement. It is off for people who ask their device for less motion |
 | `src/components/NewTeam.jsx` | The form that adds a team |
 | `src/components/TeamEditor.jsx` | The form for one team |
 | `src/components/Field.jsx` | A label, input, hint and error |

@@ -265,4 +265,4 @@ Some of these details changed later: team keywords were replaced by shared words
 
 ### Other AI help
 
-I also used Claude. It helped me compare project ideas and wrote the first brief. After the Code0 tasks above, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do. It also restyled the pages. The look follows [ChronoTask by Outcrowd](https://dribbble.com/shots/25000009-ChronoTask-Landing-Page), with our own logo, text and code.
+I also used Claude. It helped me compare project ideas and wrote the first brief. After the Code0 tasks above, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do. It also restyled the pages. The look follows [ChronoTask by Outcrowd](https://dribbble.com/shots/25000009-ChronoTask-Landing-Page), with our own logo, text and code. The home page animations follow a reference video I chose, and use plain CSS with no animation library.
