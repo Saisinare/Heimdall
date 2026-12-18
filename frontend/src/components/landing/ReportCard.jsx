@@ -1,4 +1,4 @@
-import Icon from './Icon.jsx';
+import Icon from '../Icon.jsx';
 
 // Example bugs for the landing page. They are not real reports.
 export const EXAMPLES = [
@@ -16,9 +16,9 @@ export default function ReportCard({ example, number }) {
   const { title, team, icon, colours } = example;
   return (
     <div className={`pile-card ${colours}`} style={{ '--i': number }}>
-      <Icon name={icon} className="absolute -right-[8%] bottom-[22%] w-[78%] opacity-90" />
+      <Icon name={icon} className="absolute top-[17%] left-[6%] w-[44%]" />
       <span className="relative text-[0.6em] font-medium">{team}</span>
-      <span className="relative mt-auto leading-tight font-semibold">{title}</span>
+      <span className="relative mt-auto w-[58%] leading-tight font-semibold">{title}</span>
     </div>
   );
 }

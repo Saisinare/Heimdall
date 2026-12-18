@@ -6,7 +6,7 @@ export default function Ending() {
   return (
     <section className="mx-auto grid max-w-6xl gap-5 px-5 pb-16 sm:px-10 md:grid-cols-2">
       <Reveal className="flex min-h-96 flex-col items-start justify-end rounded-3xl bg-accent p-8 text-white sm:p-10">
-        <h2 className="text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+        <h2 className="text-4xl leading-[1.1] font-medium tracking-tight text-balance sm:text-5xl">
           <Words text="Give your bugs a way in" />
         </h2>
         <p className="rise mt-4 max-w-sm text-lg">
@@ -22,7 +22,7 @@ export default function Ending() {
       </Reveal>
 
       <Reveal className="card flex min-h-96 flex-col items-start justify-end rounded-3xl p-8 sm:p-10">
-        <h2 className="text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
+        <h2 className="text-4xl leading-[1.1] font-medium tracking-tight text-balance sm:text-5xl">
           <Words text="Found a bug yourself?" />
         </h2>
         <p className="rise mt-4 max-w-sm text-lg text-muted">
