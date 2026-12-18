@@ -16,8 +16,8 @@ const teamSchema = new mongoose.Schema({
   // Compared with the bug's meaning when the keywords do not settle the team.
   description: { type: String, required: true, trim: true },
 
-  // The description as a list of numbers. Filled in by the semantic matcher.
-  descriptionEmbedding: { type: [Number], default: [] },
+  // One embedding (a list of numbers) for each sentence of the description.
+  descriptionEmbeddings: { type: [[Number]], default: [] },
 });
 
 export default mongoose.model('Team', teamSchema);
