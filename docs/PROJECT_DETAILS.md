@@ -170,7 +170,8 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/components/landing/Words.jsx` | Text whose words appear one after another |
 | `src/landing.css` | All the home page movement. It is off for people who ask their device for less motion |
 | `src/components/NewTeam.jsx` | The form that adds a team |
-| `src/components/TeamRow.jsx` | One team in the teams table, with its edit form |
+| `src/components/TeamCard.jsx` | One team in the teams grid, with its edit form |
+| `src/components/CardArt.jsx` | The grid lines and paper slips on a team card. Decoration only |
 | `src/components/Field.jsx` | A label, input, hint and error |
 | `src/components/Button.jsx` | Button styles |
 | `src/components/Message.jsx` | Error, warning and success boxes |
