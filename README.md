@@ -107,7 +107,7 @@ You need Node.js 22 or newer, and a MongoDB database. This project uses a free [
 3. Set `MONGODB_URI` in `backend/.env`. For Atlas:
    - Create a database user, and add your IP address under Network Access.
    - Copy the connection string from Connect > Drivers.
-   - Add `/heimdall` before the `?`. Without it, the data goes into a database called `test`.
+   - Add `/heimdall` straight after `.mongodb.net`. Without it, the data goes into a database called `test`.
 
 4. Add the starting teams:
 
@@ -127,3 +127,30 @@ npm --prefix frontend run dev
 ```
 
 Open http://localhost:5173.
+
+## API
+
+| Route | Who | What it does |
+|---|---|---|
+| `POST /api/reports` | Anyone | Submits a bug and returns `{ "reference": "REP-101" }` |
+
+Every error has the same format. Form errors also say what is wrong with each field:
+
+```json
+{
+  "error": {
+    "message": "Please check the highlighted fields",
+    "fields": { "title": "This field is required" }
+  }
+}
+```
+
+One person can send 20 reports every 15 minutes.
+
+## Test
+
+```
+npm --prefix backend test
+```
+
+The tests need MongoDB. They use the server in `MONGODB_URI`, but in a separate database called `heimdall_test`, so your real data is safe. They use a fake model, so nothing is downloaded.
