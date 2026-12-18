@@ -117,6 +117,15 @@ You need Node.js 22 or newer, and a MongoDB database. This project uses a free [
 
 Never commit `backend/.env`. It holds your passwords, and Git already ignores it.
 
+### Jira
+
+`JIRA_MODE` in `backend/.env` chooses which Jira is used:
+
+- `demo` (the default) is a **fake Jira**, so you can run the project without an account. Its tickets are named `DEMO-101`, and nothing leaves your computer.
+- `real` creates tickets in Jira Cloud. Fill in `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` and `JIRA_PROJECT_KEY`. The project needs the work type `Bug`.
+
+Each ticket is labelled with its team (`team-frontend`, `team-backend`, `team-mobile` or `needs-triage`) and with who reported it (`end-user` or `tester`).
+
 ## Run
 
 Use two terminals:
