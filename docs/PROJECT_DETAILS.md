@@ -159,8 +159,9 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/pages/AdminReportsPage.jsx` | The list of reports, with filters |
 | `src/pages/AdminReportPage.jsx` | One report, with the review buttons |
 | `src/pages/AdminTeamsPage.jsx` | All teams |
-| `src/components/AdminLayout.jsx` | Sends visitors to the login page, or shows the admin menu |
+| `src/components/AdminLayout.jsx` | Sends visitors to the login page, or shows the organization's name and the page |
 | `src/components/PublicLayout.jsx` | Finds the organization in the link for the public pages |
+| `src/components/Menu.jsx` | The menu on every page. Its links depend on who is looking |
 | `src/components/Icon.jsx` | The small line icons |
 | `src/waves.svg` | The soft waves behind every page |
 | `src/components/Logo.jsx` | The logo, alone or on a white tile |
