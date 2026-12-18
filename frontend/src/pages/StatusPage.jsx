@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { getReportStatus } from '../api/reports.js';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
@@ -34,8 +34,8 @@ function Progress({ status }) {
   );
 }
 
-function StatusResult({ reference }) {
-  const { data, error, loading } = useLoad(() => getReportStatus(reference), reference);
+function StatusResult({ slug, reference }) {
+  const { data, error, loading } = useLoad(() => getReportStatus(slug, reference), reference);
 
   if (loading) return <p className="text-muted">Checking {reference}…</p>;
   if (error) {
@@ -66,6 +66,8 @@ function StatusResult({ reference }) {
 }
 
 export default function StatusPage() {
+  const { slug } = useOutletContext(); // from PublicLayout
+
   // The reference is kept in the address, so the page can be refreshed or bookmarked.
   const [searchParams, setSearchParams] = useSearchParams();
   const reference = (searchParams.get('reference') ?? '').trim().toUpperCase();
@@ -92,7 +94,7 @@ export default function StatusPage() {
         <Button type="submit">Check status</Button>
       </form>
 
-      {reference && <StatusResult reference={reference} />}
+      {reference && <StatusResult slug={slug} reference={reference} />}
     </div>
   );
 }
