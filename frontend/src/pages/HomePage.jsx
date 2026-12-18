@@ -1,27 +1,33 @@
 import { Link } from 'react-router-dom';
+import HeroCards from '../components/HeroCards.jsx';
+import { LogoTile } from '../components/Logo.jsx';
 
 export default function HomePage() {
   return (
-    <section className="max-w-2xl space-y-6">
-      <h1 className="text-4xl font-semibold tracking-tight">Send every bug to the right team</h1>
-      <p className="text-lg text-muted">
-        Give your users and testers one link. Heimdall reads each report and suggests a team. You
-        approve it, and the ticket appears in your Jira.
-      </p>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <section className="relative h-full min-h-190 px-4 pt-16 text-center lg:pt-28">
+      <HeroCards />
+      <div className="relative mx-auto max-w-2xl">
+        <LogoTile />
+        <h1 className="mt-8 text-5xl leading-[1.08] font-medium tracking-tight text-balance lg:text-6xl xl:text-7xl">
+          Read, sort, and route
+          <span className="block text-faded">every bug report</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-md text-lg text-pretty">
+          Share one link with your users. Heimdall suggests the right team, and you approve the Jira
+          ticket.
+        </p>
         <Link
           to="/signup"
-          className="rounded-md bg-accent px-4 py-2.5 font-medium text-white hover:bg-accent-dark"
+          className="mt-8 inline-block rounded-xl bg-accent px-6 py-3 text-lg font-medium text-white
+            shadow-lg shadow-accent/25 transition-colors hover:bg-accent-dark
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Add your organization
         </Link>
-        <Link to="/admin" className="font-medium text-accent underline">
-          Log in
-        </Link>
+        <p className="mx-auto mt-6 max-w-xs text-sm text-muted">
+          Reporting a bug? Use the link your organization gave you.
+        </p>
       </div>
-      <p className="text-muted">
-        Want to report a bug? Use the link your organization gave you.
-      </p>
     </section>
   );
 }
