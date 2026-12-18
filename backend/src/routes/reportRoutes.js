@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { submitReport } from '../controllers/reportController.js';
+import { getReportStatus, submitReport } from '../controllers/reportController.js';
 import { limitReports } from '../middleware/rateLimit.js';
 import { validateReport } from '../middleware/validateReport.js';
 
@@ -7,5 +7,6 @@ import { validateReport } from '../middleware/validateReport.js';
 const router = Router();
 
 router.post('/', limitReports, validateReport, submitReport);
+router.get('/:reference/status', getReportStatus);
 
 export default router;
