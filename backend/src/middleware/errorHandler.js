@@ -9,8 +9,11 @@ export function errorHandler(err, req, res, next) {
   const status = err.status || 500;
 
   // Log server faults for us, but never show their details to the user.
-  if (status >= 500) console.error(err);
-  const message = status >= 500 ? 'Something went wrong' : err.message;
+  if (status >= 500) {
+    console.error(err);
+    return res.status(status).json({ error: { message: 'Something went wrong' } });
+  }
 
-  res.status(status).json({ error: { message } });
+  // "fields" is only there for form errors. It says what is wrong with each field.
+  res.status(status).json({ error: { message: err.message, fields: err.fields } });
 }
