@@ -4,6 +4,7 @@ import { getReportStatus } from '../api/reports.js';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 import { useLoad } from '../useLoad.js';
 
 const STEPS = ['Received', 'Open', 'In Progress', 'Resolved'];
@@ -49,9 +50,9 @@ function StatusResult({ slug, reference }) {
   }
 
   return (
-    <section aria-live="polite" className="rounded-lg border border-line bg-white p-6">
-      <p className="font-mono text-muted">{data.reference}</p>
-      <h2 className="mt-1 text-2xl font-semibold">{data.status}</h2>
+    <section aria-live="polite" className="card p-6 sm:p-10">
+      <p className="text-muted">{data.reference}</p>
+      <h2 className="mt-1 text-3xl font-medium tracking-tight">{data.status}</h2>
       <p className="mt-1">{MEANING[data.status]}</p>
       <Progress status={data.status} />
       {!data.upToDate && (
@@ -79,9 +80,9 @@ export default function StatusPage() {
   }
 
   return (
-    <div className="max-w-xl space-y-8">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <h1 className="text-3xl font-semibold tracking-tight">Check status</h1>
+    <div className="mx-auto max-w-xl space-y-6">
+      <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-10">
+        <PageTitle faded="of your report">Check status</PageTitle>
         <Field
           label="Your reference"
           hint="You got it when you sent the report, such as REP-101"

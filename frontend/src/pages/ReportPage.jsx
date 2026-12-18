@@ -3,7 +3,9 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { submitReport } from '../api/reports.js';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
+import { LogoTile } from '../components/Logo.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 
 const EMPTY_FORM = {
   reporterType: 'end-user',
@@ -24,14 +26,15 @@ const REPORTERS = [
 
 function Thanks({ slug, reference, onAgain }) {
   return (
-    <section className="max-w-xl space-y-6" aria-live="polite">
-      <h1 className="text-3xl font-semibold tracking-tight">Thank you, we have your report</h1>
-      <div className="rounded-lg border border-line bg-white p-6">
+    <section className="mx-auto max-w-xl space-y-8 text-center" aria-live="polite">
+      <LogoTile />
+      <PageTitle faded="we have your report">Thank you</PageTitle>
+      <div className="card p-8">
         <p className="text-muted">Your reference</p>
-        <p className="mt-1 font-mono text-4xl font-semibold">{reference}</p>
+        <p className="mt-1 text-5xl font-medium tracking-tight">{reference}</p>
         <p className="mt-4">Write this down. You need it to check what happens next.</p>
       </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
         <Button onClick={onAgain}>Report another bug</Button>
         <Link to={`/o/${slug}/status?reference=${reference}`} className="font-medium text-accent underline">
           Check its status
@@ -80,11 +83,9 @@ export default function ReportPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-7">
+    <form onSubmit={handleSubmit} className="card mx-auto max-w-2xl space-y-7 p-6 sm:p-10">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-break-word">
-          Report a bug to {organizationName}
-        </h1>
+        <PageTitle faded={`to ${organizationName}`}>Report a bug</PageTitle>
         <p className="mt-2 text-muted">
           Tell us what went wrong. We will pass it to the right team and give you a
           reference.
@@ -97,7 +98,7 @@ export default function ReportPage() {
           {REPORTERS.map(({ value, label, note }) => (
             <label
               key={value}
-              className="flex cursor-pointer gap-3 rounded-md border border-muted/60 bg-white p-4
+              className="flex cursor-pointer gap-3 rounded-xl border border-faded bg-white p-4
                 has-checked:border-accent has-checked:ring-1 has-checked:ring-accent
                 has-focus-visible:outline-2 has-focus-visible:outline-offset-2
                 has-focus-visible:outline-accent"
