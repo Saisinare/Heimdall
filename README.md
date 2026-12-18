@@ -170,6 +170,7 @@ Open http://localhost:5173. To try it:
 
 | | |
 |---|---|
+| **Home page** ![Home page](docs/screenshots/home.png) | **Log in** ![Log in](docs/screenshots/login.png) |
 | **Report a bug, as a tester** ![Report form](docs/screenshots/report-form.png) | **The reference** ![Reference](docs/screenshots/reference.png) |
 | **Check status** ![Status page](docs/screenshots/status.png) | **Admin: reports to review** ![Report list](docs/screenshots/admin-reports.png) |
 | **Admin: connect Jira** ![Settings](docs/screenshots/admin-settings.png) | **Admin: edit teams** ![Team editor](docs/screenshots/admin-teams.png) |
@@ -264,4 +265,4 @@ Some of these details changed later: team keywords were replaced by shared words
 
 ### Other AI help
 
-I also used Claude. It helped me compare project ideas and wrote the first brief. After the Code0 tasks above, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do.
+I also used Claude. It helped me compare project ideas and wrote the first brief. After the Code0 tasks above, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do. It also restyled the pages. The look follows [ChronoTask by Outcrowd](https://dribbble.com/shots/25000009-ChronoTask-Landing-Page), with our own logo, text and code. The home page animations follow a reference video I chose, and use plain CSS with no animation library.

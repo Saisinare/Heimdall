@@ -1,16 +1,179 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
 
-/* Our own colours. Tailwind turns each one into classes such as bg-ink and text-muted. */
+/* Heimdall's visual language: warm paper, ink text, editorial serif artwork and
+   one bright cobalt accent. Tailwind turns these tokens into classes such as bg-paper. */
 @theme {
-  --color-ink: #16213a;
-  --color-muted: #55607a;
-  --color-line: #d5dbe6;
-  --color-paper: #f5f7fa;
-  --color-accent: #0b6468;
-  --color-accent-dark: #084b4e;
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-note: 'Instrument Serif', Georgia, serif;
+
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.75rem; /* 12px */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 0.9375rem; /* 15px */
+  --text-xl: 1.0625rem; /* 17px */
+  --text-2xl: 1.375rem; /* 22px */
+  --text-3xl: 1.75rem; /* 28px */
+  --text-4xl: 2.25rem; /* 36px */
+  --text-5xl: 3rem; /* 48px */
+  --text-6xl: 3.75rem; /* 60px */
+  --text-7xl: 4.5rem; /* 72px */
+
+  --color-ink: #201d1a;
+  --color-muted: #8a837a;
+  --color-faded: #b3aca3;
+  --color-line: #ebe6de;
+  --color-line-strong: #ddd6cc;
+  --color-paper: #f6f3ee;
+  --color-panel: #fbfaf8;
+  --color-card: #f1eee9;
+  --color-note: #ffd400;
+  --color-accent: #2c49cc;
+  --color-accent-dark: #2139a6;
   --color-danger: #b42318;
+  --color-coral: #f05a24;
+  --color-rose: #ff66b4;
+  --color-plum: #a5527a;
+  --color-leaf: #008c2b;
 }
 
-body {
-  @apply bg-paper text-ink;
+/* A white sheet that sits on the warm workspace. */
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.125rem;
+  background-color: #fff;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+    min-height: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100dvh;
+  }
+
+  ::selection {
+    background: #cfd7ff;
+    color: #14110e;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* Thin, warm scrollbars inside the workspace and chat. */
+.soft-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d2c8 transparent;
+}
+
+.soft-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.soft-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: #d9d2c8;
+  background-clip: padding-box;
+}
+
+/* A ring of dots like a tiny spinner inside the status pills on cards. */
+.dotted-ring {
+  display: inline-block;
+  width: 0.78rem;
+  height: 0.78rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1.6px dotted currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dotted-ring {
+    animation: slow-spin 7s linear infinite;
+  }
+
+  .card-lift {
+    transition:
+      transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 280ms ease;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-3px);
+  }
+
+  .workspace-enter {
+    animation: workspace-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .typing-dot {
+    animation: typing 1.05s ease-in-out infinite;
+  }
+
+  .typing-dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .typing-dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes workspace-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 }
