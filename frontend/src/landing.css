@@ -1,0 +1,182 @@
+/* The moving parts of the landing page.
+   Every rule gives the finished look. The starting looks are inside the media query at the
+   bottom, so people who ask their device for less motion see a still page. */
+
+/* ---- A pile of cards. "--i" is the number of each card. ---- */
+.pile {
+  position: relative;
+  container-type: inline-size; /* lets the cards use cqw: 1% of the width of the pile */
+}
+
+.pile-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  aspect-ratio: 5 / 6;
+  width: var(--card);
+  padding: calc(var(--card) * 0.1);
+  border-radius: calc(var(--card) * 0.13);
+  font-size: calc(var(--card) * 0.115);
+  text-align: left;
+  box-shadow: 0 14px 30px -12px rgb(17 19 23 / 0.35);
+}
+
+.pile-card:hover {
+  translate: 0 -0.8rem;
+}
+
+/* Seven cards side by side, like a hand of cards. Card 3 is in the middle. */
+.fan {
+  --card: min(21cqw, 11rem);
+  height: calc(var(--card) * 1.45);
+}
+
+.fan .pile-card {
+  top: 8%;
+  left: calc(50% - var(--card) / 2);
+  transform: translateX(calc((var(--i) - 3) * var(--card) * 0.62)) rotate(var(--tilt));
+}
+
+.fan .pile-card:nth-child(odd) {
+  --tilt: -6deg;
+}
+
+.fan .pile-card:nth-child(even) {
+  --tilt: 5deg;
+}
+
+/* Five cards going down like stairs. */
+.stairs {
+  --card: min(32cqw, 12.5rem);
+  height: calc(var(--card) * 2.3);
+}
+
+.stairs .pile-card {
+  transform: translate(calc(var(--i) * var(--card) * 0.52), calc(var(--i) * var(--card) * 0.26));
+}
+
+/* ---- A row that slides sideways for ever. It holds the same things twice. ---- */
+.slide {
+  display: flex;
+  width: max-content;
+}
+
+/* ---- Movement ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .word {
+    display: inline-block;
+    transition: opacity 0.7s, filter 0.7s, transform 0.7s;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+
+  .reveal:not(.seen) .word {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.5em);
+  }
+
+  .rise {
+    transition: opacity 0.8s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--wait, 0.4s);
+  }
+
+  .reveal:not(.seen) .rise {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+
+  .pile-card {
+    transition:
+      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 50ms),
+      translate 0.3s;
+  }
+
+  .reveal:not(.seen) .fan .pile-card {
+    transform: rotate(calc((var(--i) - 3) * 3deg)) scale(0.9);
+  }
+
+  .reveal:not(.seen) .stairs .pile-card {
+    transform: translate(calc(var(--card) + var(--i) * 0.4rem), calc(var(--i) * 0.4rem));
+  }
+
+  /* The menu links appear one after another when the page opens. */
+  .menu > * {
+    animation: appear 0.7s both;
+  }
+
+  .menu > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .menu > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  .menu > :nth-child(n + 4) {
+    animation-delay: 0.3s;
+  }
+
+  .tag {
+    animation: float 3s ease-in-out infinite alternate;
+  }
+
+  .slide {
+    animation: slide 40s linear infinite;
+  }
+
+  .slide.back {
+    animation-direction: reverse;
+  }
+
+  .slide:hover {
+    animation-play-state: paused;
+  }
+
+  .wave > * {
+    animation: wave 2.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.48s);
+  }
+
+  /* Icons that fall and bounce. The numbers are the height at each moment. */
+  .drop {
+    transition: transform 1.3s linear(0, 0.06, 0.25, 0.56, 1 36%, 0.81, 0.75, 0.81, 1 73%, 0.95, 1);
+    transition-delay: calc(0.2s + var(--i) * 90ms);
+  }
+
+  .reveal:not(.seen) .drop {
+    transform: translateY(-26rem) rotate(-160deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes float {
+  to {
+    translate: 0 -0.6rem;
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: translateY(-1.5rem);
+  }
+  to {
+    transform: translateY(1.5rem);
+  }
+}

@@ -1,4 +1,4 @@
-import Icon, { ICONS } from './Icon.jsx';
+import Icon, { ICONS } from '../Icon.jsx';
 import { EXAMPLES } from './ReportCard.jsx';
 import Reveal from './Reveal.jsx';
 import Words from './Words.jsx';
@@ -27,7 +27,7 @@ function Row({ back = false }) {
 
 export default function TeamWave() {
   return (
-    <section className="py-12">
+    <section id="teams" className="scroll-mt-16 py-12">
       <Row />
       <Reveal className="px-5 py-8 text-center">
         <h2 className="text-4xl leading-[1.1] font-medium tracking-tight text-balance sm:text-6xl">

@@ -1,4 +1,4 @@
-import Icon, { ICONS } from './Icon.jsx';
+import Icon, { ICONS } from '../Icon.jsx';
 import { EXAMPLES } from './ReportCard.jsx';
 import Reveal from './Reveal.jsx';
 
@@ -17,12 +17,12 @@ export default function BugBand() {
             </span>
           ))}
         </div>
-        <div className="absolute inset-x-6 bottom-5 flex flex-wrap-reverse gap-3 sm:gap-5">
+        <div className="absolute inset-x-6 bottom-5 flex flex-wrap-reverse gap-3 sm:flex-nowrap sm:justify-between">
           {ICONS.map((name, index) => (
             <span
               key={name}
               style={{ '--i': (index * 3) % ICONS.length }}
-              className="drop grid size-14 place-items-center rounded-full bg-white sm:size-20 sm:odd:mb-12"
+              className="drop grid size-14 place-items-center rounded-full bg-white lg:size-20 sm:odd:mb-12"
             >
               <Icon name={name} className="size-1/2" />
             </span>

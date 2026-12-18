@@ -1,4 +1,4 @@
-import Icon from './Icon.jsx';
+import Icon from '../Icon.jsx';
 import Reveal from './Reveal.jsx';
 import Words from './Words.jsx';
 
@@ -54,7 +54,7 @@ const FEATURES = [
 
 export default function Features() {
   return (
-    <section className="mx-auto max-w-5xl px-5 py-24 sm:px-10">
+    <section id="features" className="mx-auto max-w-5xl px-5 py-24 sm:px-10">
       <Reveal className="text-center">
         <h2 className="text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl">
           <Words text="Suggested by Heimdall," />
