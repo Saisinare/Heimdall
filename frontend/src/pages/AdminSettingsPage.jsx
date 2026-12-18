@@ -2,6 +2,7 @@ import { getSettings, updateJira } from '../api/admin.js';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 import { useForm } from '../useForm.js';
 import { useLoad } from '../useLoad.js';
 
@@ -18,7 +19,7 @@ function JiraForm({ jira }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-lg border border-line bg-white p-5 sm:p-6"
+      className="space-y-5 card p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold">Jira</h2>
       {!values.hasToken && (
@@ -76,11 +77,11 @@ export default function AdminSettingsPage() {
   const link = `${window.location.origin}/o/${data.slug}`;
   return (
     <div className="max-w-2xl space-y-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      <section className="rounded-lg border border-line bg-white p-5 sm:p-6">
+      <PageTitle>Settings</PageTitle>
+      <section className="card p-6 sm:p-8">
         <h2 className="text-xl font-semibold">Your report link</h2>
         <p className="mt-1 text-muted">Share this with your users and testers.</p>
-        <a href={link} className="mt-3 block font-mono wrap-break-word text-accent underline">
+        <a href={link} className="mt-3 block wrap-break-word text-accent underline">
           {link}
         </a>
       </section>

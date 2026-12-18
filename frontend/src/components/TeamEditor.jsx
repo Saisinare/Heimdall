@@ -27,7 +27,7 @@ export default function TeamEditor({ team, onDeleted }) {
     <form
       onSubmit={handleSubmit}
       aria-label={`${team.name} team`}
-      className="space-y-5 rounded-lg border border-line bg-white p-5 sm:p-6"
+      className="space-y-5 card p-6 sm:p-8"
     >
       <div>
         <h2 className="text-xl font-semibold wrap-break-word">{team.name}</h2>

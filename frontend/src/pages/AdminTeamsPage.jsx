@@ -1,6 +1,7 @@
 import { listTeams } from '../api/admin.js';
 import Button from '../components/Button.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 import NewTeam from '../components/NewTeam.jsx';
 import TeamEditor from '../components/TeamEditor.jsx';
 import { useLoad } from '../useLoad.js';
@@ -20,7 +21,7 @@ export default function AdminTeamsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Teams</h1>
+      <PageTitle>Teams</PageTitle>
       <div className="mt-2 max-w-2xl space-y-2 text-muted">
         <p>
           Each bug is compared with these descriptions to suggest a team. Write one kind of problem

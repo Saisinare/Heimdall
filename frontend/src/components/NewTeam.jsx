@@ -16,7 +16,7 @@ export default function NewTeam({ onAdded }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-lg border border-dashed border-muted/60 p-5 sm:p-6"
+      className="space-y-5 rounded-[1.25rem] border border-dashed border-faded bg-white/60 p-5 sm:p-6"
     >
       <h2 className="text-xl font-semibold">Add a team</h2>
       <Field label="Team name" required maxLength={50} {...field('name')} />
