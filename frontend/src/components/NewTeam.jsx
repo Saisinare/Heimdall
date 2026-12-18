@@ -14,11 +14,11 @@ export default function NewTeam({ onAdded, onCancel }) {
   );
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-4"
-    >
-      <h2 className="text-2xl font-medium tracking-tight">New team</h2>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <h2 className="text-[20px] leading-tight font-semibold tracking-[-0.025em]">New team</h2>
+        <p className="mt-0.5 text-[12px] text-muted">Tell Heimdall what this team fixes</p>
+      </div>
       <Field label="Team name" required maxLength={50} {...field('name')} />
       <Field
         as="textarea"
