@@ -1,4 +1,5 @@
 export const NEEDS_TRIAGE = 'Needs Triage';
+export const NEEDS_TRIAGE_LABEL = 'needs-triage'; // its label in Jira
 
 // Lowercase the text, turn punctuation into spaces, and put one space on each side.
 // "Payment fails!" becomes " payment fails ", so searching for " payment "
