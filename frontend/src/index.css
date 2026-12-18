@@ -1,35 +1,16 @@
+@import 'tailwindcss';
+
+/* Our own colours. Tailwind turns each one into classes such as bg-ink and text-muted. */
+@theme {
+  --color-ink: #16213a;
+  --color-muted: #55607a;
+  --color-line: #d5dbe6;
+  --color-paper: #f5f7fa;
+  --color-accent: #0b6468;
+  --color-accent-dark: #084b4e;
+  --color-danger: #b42318;
+}
+
 body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #1f2933;
-}
-
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  padding: 1rem;
-  border-bottom: 1px solid #d5dae0;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-nav a {
-  color: #1d4ed8;
-}
-
-nav a.active {
-  font-weight: 600;
-  text-decoration: none;
-}
-
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
+  @apply bg-paper text-ink;
 }
