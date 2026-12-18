@@ -28,8 +28,8 @@ export default function App() {
   return (
     <div className="flex min-h-screen p-2 sm:p-5">
       {/* overflow-clip keeps the corners round and still lets the header stick */}
-      <div className="silk w-full overflow-clip rounded-3xl">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 bg-linear-to-b from-paper/80 to-transparent px-5 py-4 backdrop-blur-md sm:px-10">
+      <div className="w-full bg-paper overflow-clip rounded-3xl">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 bg-paper px-5 py-4 sm:px-10">
           <Link to="/" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
             <Logo />
             {/* Phones show only the logo, to leave room for the menu */}

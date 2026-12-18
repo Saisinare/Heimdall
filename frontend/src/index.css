@@ -10,33 +10,21 @@
   --color-muted: #5c626d;
   --color-faded: #868c96;
   --color-line: #e3e6ea;
-  --color-paper: #f7f7f8;
+  --color-paper: #f4f4f2;
   --color-note: #fff08a;
   --color-accent: #0b63f6;
   --color-accent-dark: #084fc7;
   --color-danger: #b42318;
 }
 
-/* The light panel behind every page, with soft waves at the top. */
-@utility silk {
-  background: url('./waves.svg') top center / max(100%, 75rem) auto no-repeat var(--color-paper);
-  box-shadow: 0 30px 80px -20px rgb(60 56 84 / 0.28);
-}
-
-/* A white sheet that sits on the panel. */
+/* A white sheet that sits on the off-white panel. */
 @utility card {
   border: 1px solid var(--color-line);
   border-radius: 1.25rem;
   background-color: white;
-  box-shadow: 0 12px 28px -14px rgb(17 19 23 / 0.16);
 }
 
-/* A blurred grey glow around the panel. */
+/* Depth comes from two flat colours: a white page, an off-white panel, and white cards on it. */
 body {
-  @apply text-ink;
-  background:
-    radial-gradient(60% 50% at 75% 0%, #cfcdd8, transparent),
-    radial-gradient(60% 60% at 10% 100%, #d3d1dc, transparent),
-    #ecebef;
-  background-attachment: fixed;
+  @apply bg-white text-ink;
 }
