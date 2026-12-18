@@ -26,8 +26,18 @@ export const limitStatusChecks = rateLimit({
   },
 });
 
-// Makes guessing the admin password too slow to work. Only wrong passwords (401)
-// count, so an admin doing normal work is never stopped.
+// Stops one person from adding many organizations.
+export const limitSignUps = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: (req) => req.app.locals.signUpLimit,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res, next) => {
+    next(httpError(429, 'Too many sign ups. Please try again in a few minutes'));
+  },
+});
+
+// Makes guessing a password too slow to work. Only wrong passwords (401) count.
 export const limitPasswordGuesses = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: (req) => req.app.locals.passwordLimit,

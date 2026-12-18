@@ -1,5 +1,5 @@
-// FAKE JIRA. Nothing here contacts the real Jira. It lets people run the project
-// without a Jira account. It has the same functions as jiraService.js.
+// FAKE JIRA. Nothing here contacts the real Jira. It is used until an
+// organization connects its own Jira. It has the same actions as jiraService.js.
 
 // REP-101 becomes DEMO-101, so it is easy to see that the ticket is not real.
 export async function createTicket(report, jiraLabel) {
@@ -10,9 +10,4 @@ export async function createTicket(report, jiraLabel) {
 
 export async function getTicketStatus() {
   return 'Open';
-}
-
-// There is no page to open for a fake ticket.
-export function ticketUrl() {
-  return null;
 }

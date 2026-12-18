@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 
 const reportSchema = new mongoose.Schema({
-  reference: { type: String, required: true, unique: true }, // for example REP-101
+  organizationId: { type: mongoose.ObjectId, ref: 'Organization', required: true },
+  reference: { type: String, required: true }, // for example REP-101
 
   // What the user filled in
   reporterType: { type: String, enum: ['end-user', 'tester'], required: true },
@@ -20,7 +21,7 @@ const reportSchema = new mongoose.Schema({
 
   // How the team was chosen
   team: { type: String, default: 'Needs Triage' },
-  matchMethod: { type: String, enum: ['keywords', 'description', 'none'], default: 'none' },
+  matchMethod: { type: String, enum: ['description', 'words', 'none'], default: 'none' },
   matchReason: { type: String, default: '' },
   score: { type: Number, default: 0 },
   embedding: { type: [Number], default: [] }, // the bug's meaning as numbers
@@ -42,5 +43,8 @@ const reportSchema = new mongoose.Schema({
 
   createdAt: { type: Date, default: Date.now },
 });
+
+// Every organization has its own REP-101.
+reportSchema.index({ organizationId: 1, reference: 1 }, { unique: true });
 
 export default mongoose.model('Report', reportSchema);

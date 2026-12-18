@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const DEFAULT_URI = 'mongodb://127.0.0.1:27017/heimdall';
+const DEFAULT_URI = 'mongodb://127.0.0.1:27017/heimdall_orgs';
 
 // Tests pass a database name, so they never touch the real data.
 export async function connectDB(dbName) {
