@@ -26,6 +26,14 @@ Everything goes through the backend. The frontend never talks to MongoDB or Jira
 4. If no description is close enough, the team is `Needs Triage`.
 5. The report is saved as `awaiting-review`, and the user gets a reference such as `REP-101`.
 
+#### How keyword matching works
+
+Each team has keywords with points. "Payment fails with a 500 error" matches Backend on `payment` (3) and `500` (3), so Backend wins with 6.
+
+- Upper and lower case do not matter.
+- Only whole words count, so `app` does not match "happened". It also means `payment` does not match "payments".
+- Each keyword counts once per report.
+
 ### 2. Admin review
 
 The admin sees the suggested team, the reason for it and similar earlier reports, then chooses one:
