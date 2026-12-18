@@ -1,11 +1,17 @@
 import express from 'express';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import reportRoutes from './routes/reportRoutes.js';
+import { embed } from './services/embeddingService.js';
 
 const app = express();
 
+// Shared settings. Tests replace these, for example with a fake model.
+app.locals.embed = embed;
+app.locals.reportLimit = 20; // reports one person can send every 15 minutes
+
 app.use(express.json()); // lets us read JSON sent by the frontend
 
-// API routes will be added here.
+app.use('/api/reports', reportRoutes);
 
 // These two must stay last.
 app.use(notFound);
