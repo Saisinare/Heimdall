@@ -1,0 +1,98 @@
+# Heimdall
+
+Heimdall reads a bug report, suggests the right development team and, once an admin approves it, raises a Jira ticket.
+
+> Work in progress. This page describes the agreed design. Parts of it are not built yet.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    User["End user or tester"] <-->|"bug report / reference and status"| React["React frontend"]
+    Admin["Admin"] <-->|"review, approve, reject"| React
+    React <-->|"/api"| Express["Express backend"]
+    Express <--> Mongo[("MongoDB<br/>teams, reports, counters")]
+    Express <-->|"bug text / meaning as numbers"| Model["Semantic model<br/>runs inside the backend"]
+    Express <-->|"only after approval"| Jira["Jira Cloud"]
+```
+
+Everything goes through the backend. The frontend never talks to MongoDB or Jira directly.
+
+### 1. Submitting a bug
+
+1. The backend checks the form.
+2. It scores the text against each team's keywords. A single highest score picks the team.
+3. If no keyword matches, or the top teams tie, it compares the meaning of the bug with each team's description.
+4. If no description is close enough, the team is `Needs Triage`.
+5. The report is saved as `awaiting-review`, and the user gets a reference such as `REP-101`.
+
+### 2. Admin review
+
+The admin sees the suggested team, the reason for it and similar earlier reports, then chooses one:
+
+| Choice | Result |
+|---|---|
+| Approve | A Jira ticket is created. The admin can change the team first |
+| Mark as duplicate | The report is linked to the original. No second ticket |
+| Reject | No ticket |
+
+If Jira fails, the approved report stays `pending` and the admin can retry it.
+
+### 3. Checking the status
+
+| Report | The user sees |
+|---|---|
+| Waiting for review, or no ticket yet | `Received` |
+| Ticket exists | `Open`, `In Progress` or `Resolved` |
+| Duplicate | The status of the original report |
+| Rejected | `Closed` |
+
+If Jira cannot be reached, the user sees the last known status. Users never see the Jira key or link.
+
+## Folder structure
+
+```
+backend/
+  src/
+    server.js       connects to MongoDB and starts the app
+    app.js          builds the Express app
+    seed.js         adds the starting teams
+    config/         database connection and settings
+    models/         the shape of the data in MongoDB
+    routes/         which URL goes to which controller
+    middleware/     checks and error handling around the controllers
+    controllers/    read the request and send the reply
+    services/       the real work: team matching and Jira calls
+  tests/
+frontend/
+  src/
+    pages/          one file per screen
+    components/     pieces shared between pages
+    api/            functions that call the backend
+```
+
+## Setup
+
+You need Node.js 22 or newer, and MongoDB running on your computer.
+
+```
+npm --prefix backend install
+npm --prefix frontend install
+```
+
+Copy `backend/.env.example` to `backend/.env`, then add the starting teams:
+
+```
+npm --prefix backend run seed
+```
+
+## Run
+
+Use two terminals:
+
+```
+npm --prefix backend run dev
+npm --prefix frontend run dev
+```
+
+Open http://localhost:5173.
