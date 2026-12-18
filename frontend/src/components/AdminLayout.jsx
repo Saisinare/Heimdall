@@ -9,9 +9,7 @@ const TABS = [
 ];
 
 const tabStyle = ({ isActive }) =>
-  `border-b-2 py-2 font-medium ${
-    isActive ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-ink'
-  }`;
+  `rounded-xl px-4 py-2 ${isActive ? 'bg-accent text-white' : 'hover:bg-paper'}`;
 
 // Wraps every admin page: asks for a login first, then shows the admin menu.
 // The backend checks the login again on every call, so this is not the real protection.
@@ -28,10 +26,10 @@ export default function AdminLayout() {
 
   return (
     <>
-      <p className="mb-2 font-medium wrap-break-word">{login.organization.name}</p>
+      <p className="mb-3 text-muted wrap-break-word">{login.organization.name}</p>
       <nav
         aria-label="Admin"
-        className="mb-8 flex flex-wrap items-center gap-x-6 border-b border-line"
+        className="card mb-10 flex flex-wrap items-center gap-1 p-1.5 font-medium"
       >
         {TABS.map(([to, text]) => (
           <NavLink key={to} to={to} className={tabStyle}>
@@ -41,7 +39,7 @@ export default function AdminLayout() {
         <button
           type="button"
           onClick={signOut}
-          className="ml-auto cursor-pointer py-2 text-muted hover:text-ink"
+          className="ml-auto cursor-pointer rounded-xl px-4 py-2 text-muted hover:text-ink"
         >
           Sign out
         </button>
