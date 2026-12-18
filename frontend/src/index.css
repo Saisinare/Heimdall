@@ -6,6 +6,20 @@
 @theme {
   --font-sans: 'Figtree Variable', sans-serif;
   --font-note: 'Kalam', cursive;
+
+  /* Text sizes, smaller than Tailwind's own. Body text is text-base. */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.875rem; /* 14px */
+  --text-lg: 0.9375rem; /* 15px */
+  --text-xl: 1rem; /* 16px */
+  --text-2xl: 1.25rem; /* 20px, page titles */
+  --text-3xl: 1.5rem; /* 24px */
+  --text-4xl: 1.875rem; /* 30px */
+  --text-5xl: 2.375rem; /* 38px */
+  --text-6xl: 2.875rem; /* 46px */
+  --text-7xl: 3.5rem; /* 56px, only the landing page */
+
   --color-ink: #111317;
   --color-muted: #5c626d;
   --color-faded: #868c96;
@@ -26,5 +40,5 @@
 
 /* Depth comes from two flat colours: a white page, an off-white panel, and white cards on it. */
 body {
-  @apply bg-white text-ink;
+  @apply bg-white text-base text-ink;
 }
