@@ -4,7 +4,7 @@ import Button from './Button.jsx';
 import Field from './Field.jsx';
 import Message from './Message.jsx';
 
-export default function NewTeam({ onAdded }) {
+export default function NewTeam({ onAdded, onCancel }) {
   const { result, sending, field, handleSubmit } = useForm(
     { name: '', description: '' },
     async (form) => {
@@ -16,9 +16,9 @@ export default function NewTeam({ onAdded }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-[1.25rem] border border-dashed border-faded bg-white/60 p-5 sm:p-6"
+      className="card space-y-5 p-5 sm:p-6"
     >
-      <h2 className="text-xl font-semibold">Add a team</h2>
+      <h2 className="text-xl font-semibold">New team</h2>
       <Field label="Team name" required maxLength={50} {...field('name')} />
       <Field
         as="textarea"
@@ -29,9 +29,14 @@ export default function NewTeam({ onAdded }) {
         {...field('description')}
       />
       {result && <Message kind={result.kind}>{result.text}</Message>}
-      <Button type="submit" disabled={sending}>
-        {sending ? 'Adding…' : 'Add team'}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={sending}>
+          {sending ? 'Adding…' : 'Add team'}
+        </Button>
+        <Button look="secondary" disabled={sending} onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }
