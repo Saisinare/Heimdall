@@ -163,7 +163,6 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/components/PublicLayout.jsx` | Finds the organization in the link for the public pages |
 | `src/components/Menu.jsx` | The menu on every page. Its links depend on who is looking |
 | `src/components/Icon.jsx` | The small line icons |
-| `src/waves.svg` | The soft waves behind every page |
 | `src/components/Logo.jsx` | The logo, alone or on a white tile |
 | `src/components/PageTitle.jsx` | A page heading with an optional grey second line |
 | `src/components/landing/` | One file for each part of the home page, such as `Hero.jsx` and `Features.jsx` |
