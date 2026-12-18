@@ -21,7 +21,7 @@ const reporterLinks = (slug) => [
 ];
 
 const roundStyle =
-  'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white shadow-md shadow-ink/10 hover:text-accent';
+  'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-white hover:text-accent';
 
 // A link to a part of the home page is never "active", because the page has many parts.
 function MenuLink({ to, children }) {
