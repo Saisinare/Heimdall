@@ -75,7 +75,7 @@ export async function getReport(req, res) {
     Report.find({
       createdAt: { $lt: report.createdAt },
       reviewStatus: { $in: ['awaiting-review', 'approved'] },
-    }),
+    }).select('reference title team reviewStatus lastKnownStatus embedding'),
     countDuplicates(),
   ]);
 
