@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { listReports } from '../api/admin.js';
 import Button from '../components/Button.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 import ReviewBadge from '../components/ReviewBadge.jsx';
 import { useLoad } from '../useLoad.js';
 
@@ -29,7 +30,7 @@ function ReportRow({ report }) {
           focus-visible:-outline-offset-2 focus-visible:outline-accent
           sm:grid-cols-[5.5rem_1fr_auto]"
       >
-        <span className="font-mono text-muted">{report.reference}</span>
+        <span className="text-muted">{report.reference}</span>
         <span className="min-w-0">
           <span className="block font-medium wrap-break-word">{report.title}</span>
           <span className="block text-sm text-muted">
@@ -65,7 +66,7 @@ export default function AdminReportsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Reports</h1>
+      <PageTitle>Reports</PageTitle>
 
       <div className="mt-6 flex flex-wrap gap-2">
         {FILTERS.map((option) => (
@@ -74,7 +75,7 @@ export default function AdminReportsPage() {
             type="button"
             aria-pressed={option === filter}
             onClick={() => setFilter(option)}
-            className={`cursor-pointer rounded-full border px-4 py-1.5 ${
+            className={`cursor-pointer rounded-xl border px-4 py-2 font-medium ${
               option === filter
                 ? 'border-accent bg-accent text-white'
                 : 'border-line bg-white hover:border-muted'
@@ -88,7 +89,7 @@ export default function AdminReportsPage() {
       {shown.length === 0 ? (
         <p className="mt-8 text-muted">{filter.empty}</p>
       ) : (
-        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
+        <ul className="mt-6 divide-y divide-line card overflow-hidden">
           {shown.map((report) => (
             <ReportRow key={report.reference} report={report} />
           ))}

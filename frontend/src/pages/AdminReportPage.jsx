@@ -11,6 +11,7 @@ import {
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
 import Message from '../components/Message.jsx';
+import PageTitle from '../components/PageTitle.jsx';
 import ReviewBadge from '../components/ReviewBadge.jsx';
 import { useLoad } from '../useLoad.js';
 
@@ -26,7 +27,7 @@ const DETAILS = [
 
 function Details({ report }) {
   return (
-    <dl className="min-w-0 space-y-5">
+    <dl className="card min-w-0 space-y-5 p-6">
       {DETAILS.filter(([, name]) => report[name]).map(([label, name]) => (
         <div key={name}>
           <dt className="text-sm text-muted">{label}</dt>
@@ -95,7 +96,7 @@ function SimilarReports({ reports, canLink, busy, onLink }) {
       {reports.length === 0 && <p>No similar reports found.</p>}
       <ul className="space-y-3">
         {reports.map((report) => (
-          <li key={report.reference} className="rounded-lg border border-line bg-white p-4">
+          <li key={report.reference} className="card p-5">
             <Link
               to={`/admin/reports/${report.reference}`}
               className="font-medium text-accent wrap-break-word underline"
@@ -157,21 +158,23 @@ function Review({ report, teams, reload }) {
   return (
     <>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <span className="font-mono text-muted">{report.reference}</span>
+        <span className="text-muted">{report.reference}</span>
         <ReviewBadge report={report} />
         {report.reportCount > 1 && <span className="text-muted">{report.reportCount} reports</span>}
       </div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight wrap-break-word">{report.title}</h1>
+      <div className="mt-3">
+        <PageTitle>{report.title}</PageTitle>
+      </div>
       <p className="mt-1 text-muted">
         From {report.reporterType === 'tester' ? 'a tester' : 'an end user'},{' '}
         {new Date(report.createdAt).toLocaleString()}
       </p>
 
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         <Details report={report} />
 
         <div className="min-w-0 space-y-8">
-          <section className="space-y-5 rounded-lg border border-line bg-white p-5">
+          <section className="card space-y-5 p-6">
             <div>
               <h2 className="text-xl font-semibold">{report.team}</h2>
               <p className="mt-1 text-sm text-muted wrap-break-word">{report.matchReason}</p>
