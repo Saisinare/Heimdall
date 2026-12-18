@@ -16,14 +16,14 @@ export default function NewTeam({ onAdded, onCancel }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="card space-y-5 p-5 sm:p-6"
+      className="space-y-4"
     >
-      <h2 className="text-xl font-semibold">New team</h2>
+      <h2 className="text-2xl font-medium tracking-tight">New team</h2>
       <Field label="Team name" required maxLength={50} {...field('name')} />
       <Field
         as="textarea"
         label="What this team fixes"
-        rows={4}
+        rows={5}
         required
         maxLength={5000}
         {...field('description')}

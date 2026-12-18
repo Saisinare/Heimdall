@@ -1,5 +1,6 @@
 const STYLES = {
   primary: 'bg-accent text-white hover:bg-accent-dark',
+  dark: 'bg-ink text-white hover:bg-ink/80',
   secondary: 'border border-line bg-white text-ink hover:border-muted',
   danger: 'border border-line bg-white text-danger hover:border-danger',
 };
