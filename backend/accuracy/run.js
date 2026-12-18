@@ -1,8 +1,9 @@
 // Shows how well matching works on sample bugs. It does not use the database.
 import { startingTeams } from '../src/data/startingTeams.js';
 import { embed, embedDescription } from '../src/services/embeddingService.js';
-import { matchByDescription, scoreDescription, similarity } from '../src/services/semanticMatcher.js';
-import { matchTeam, NEEDS_TRIAGE } from '../src/services/teamMatcher.js';
+import { closestSentence, matchByDescription, similarity } from '../src/services/semanticMatcher.js';
+import { matchTeam } from '../src/services/teamChooser.js';
+import { matchByWords, NEEDS_TRIAGE } from '../src/services/teamMatcher.js';
 import { testBugs } from './testBugs.js';
 import { tuningBugs, tuningPairs } from './tuningBugs.js';
 
@@ -22,34 +23,27 @@ function count(results) {
 
 async function measure(title, bugs) {
   console.log(`\n=== ${title}\n`);
-  const keywordResults = [];
-  const finalResults = [];
+  const methods = { 'Shared words alone': [], 'Meaning alone': [], 'Meaning, then words': [] };
 
-  for (const bug of bugs) {
-    const byKeywords = matchTeam(bug.text, teams);
-    const embedding = await embed(bug.text);
+  for (const { text, team: expected } of bugs) {
+    const embedding = await embed(text);
+    const final = matchTeam(text, embedding, teams); // the same code the app uses
 
-    // Same order as the app: descriptions are used only when keywords do not settle it.
-    const final =
-      byKeywords.matchMethod === 'keywords' ? byKeywords : matchByDescription(embedding, teams);
+    methods['Shared words alone'].push({ expected, got: matchByWords(text, teams).team });
+    methods['Meaning alone'].push({ expected, got: matchByDescription(embedding, teams).team });
+    methods['Meaning, then words'].push({ expected, got: final.team });
 
-    keywordResults.push({ expected: bug.team, got: byKeywords.team });
-    finalResults.push({ expected: bug.team, got: final.team });
-
-    if (final.team !== bug.team) {
+    if (final.team !== expected) {
       const scores = teams
-        .map((team) => `${team.name} ${scoreDescription(embedding, team).toFixed(2)}`)
+        .map((team) => `${team.name} ${closestSentence(embedding, team).score.toFixed(2)}`)
         .join(', ');
-      console.log(`missed: ${bug.text}`);
-      console.log(`        expected ${bug.team}, got ${final.team} | ${final.matchReason}`);
+      console.log(`missed: ${text}`);
+      console.log(`        expected ${expected}, got ${final.team} | ${final.matchReason}`);
       console.log(`        ${scores}`);
     }
   }
 
-  for (const [name, results] of [
-    ['Keywords alone', keywordResults],
-    ['Keywords, then descriptions', finalResults],
-  ]) {
+  for (const [name, results] of Object.entries(methods)) {
     const { right, asked, wrong } = count(results);
     console.log(
       `\n${name}: ${right} of ${bugs.length} right, ` +

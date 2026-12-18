@@ -24,16 +24,19 @@ export async function embed(text) {
   return Array.from(output.data);
 }
 
+// Full stops, question marks, exclamation marks and new lines end a sentence.
+export function splitSentences(text) {
+  return text
+    .split(/[.!?\n]+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence !== '');
+}
+
 // Embed each sentence of a team description separately. One embedding for the
 // whole text would blur its topics together and match bugs less well.
 // Tests pass a fake "embedText" instead of the real model.
 export async function embedDescription(description, embedText = embed) {
-  const sentences = description
-    .split(/[.!?\n]+/)
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence !== '');
-
   const embeddings = [];
-  for (const sentence of sentences) embeddings.push(await embedText(sentence));
+  for (const sentence of splitSentences(description)) embeddings.push(await embedText(sentence));
   return embeddings;
 }
