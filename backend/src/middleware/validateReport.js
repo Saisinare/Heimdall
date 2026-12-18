@@ -1,3 +1,5 @@
+import { httpError } from '../httpError.js';
+
 const ENVIRONMENTS = ['staging', 'production'];
 const SEVERITIES = ['low', 'medium', 'high', 'critical'];
 
@@ -44,10 +46,7 @@ export function validateReport(req, res, next) {
   const { report, errors } = checkReport(req.body);
 
   if (Object.keys(errors).length > 0) {
-    const error = new Error('Please check the highlighted fields');
-    error.status = 400;
-    error.fields = errors;
-    return next(error);
+    return next(httpError(400, 'Please check the highlighted fields', errors));
   }
 
   req.report = report; // the clean version, used by the controller

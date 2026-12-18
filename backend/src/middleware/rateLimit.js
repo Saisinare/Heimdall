@@ -1,4 +1,5 @@
 import { rateLimit } from 'express-rate-limit';
+import { httpError } from '../httpError.js';
 
 // Stops one person from flooding the public form with reports.
 export const limitReports = rateLimit({
@@ -9,8 +10,6 @@ export const limitReports = rateLimit({
 
   // Pass it to our error handler, so the reply has the same format as other errors.
   handler: (req, res, next) => {
-    const error = new Error('Too many reports. Please try again in a few minutes');
-    error.status = 429;
-    next(error);
+    next(httpError(429, 'Too many reports. Please try again in a few minutes'));
   },
 });
