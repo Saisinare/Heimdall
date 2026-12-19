@@ -263,7 +263,10 @@ export default function App() {
                   <Route index element={<ReportPage />} />
                   <Route path="status" element={<StatusPage />} />
                 </Route>
-                <Route path="/admin" element={<AdminLayout />}>
+                <Route
+                  path="/admin"
+                  element={<AdminLayout assistantDocked={assistantOpen && isWide} />}
+                >
                   <Route index element={<Navigate to="/admin/reports" replace />} />
                   <Route path="reports" element={<AdminReportsPage />} />
                   <Route path="reports/:reference" element={<AdminReportPage />} />
