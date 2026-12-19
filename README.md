@@ -24,7 +24,7 @@ Testers and end users describe bugs very differently, and someone usually has to
 | Part | Uses |
 |---|---|
 | Frontend | React, React Router, Vite, Tailwind CSS |
-| Backend | Node.js, Express, express-rate-limit, jsonwebtoken |
+| Backend | Node.js, Express, express-rate-limit, jsonwebtoken, Swagger UI |
 | Database | MongoDB with Mongoose |
 | Meaning matching | Transformers.js with the `all-MiniLM-L6-v2` model, running inside the backend |
 | Tickets | Jira Cloud REST API v3 |
@@ -101,6 +101,7 @@ backend/
     slug.js         turns a name into text for links and labels
     config/         database connection and matching cut-offs
     data/           the teams every new organization starts with
+    docs/           the description of the API that Swagger shows
     models/         the shape of the data in MongoDB
     routes/         which URL goes to which controller
     middleware/     login, form checks, rate limits and errors
@@ -190,6 +191,8 @@ This is a small test with made-up bugs, so real reports may do better or worse. 
 Run it yourself with `npm --prefix backend run accuracy`.
 
 ## API
+
+With the backend running, open **http://localhost:5000/api/docs** to read and try every route with Swagger. "Try it out" makes real calls, so approving a report there creates a real Jira ticket if the organization has connected Jira.
 
 | Route | Who | What it does |
 |---|---|---|
