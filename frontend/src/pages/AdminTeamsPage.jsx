@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { listTeams } from '../api/admin.js';
 import Button from '../components/Button.jsx';
 import CollectionHeader from '../components/CollectionHeader.jsx';
@@ -8,9 +9,9 @@ import NewTeam from '../components/NewTeam.jsx';
 import TeamCard from '../components/TeamCard.jsx';
 import { useLoad } from '../useLoad.js';
 
-function TeamSkeleton() {
+function TeamSkeleton({ gridClassName }) {
   return (
-    <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading teams">
+    <div className={`mt-5 ${gridClassName}`} aria-label="Loading teams">
       {Array.from({ length: 3 }, (_, index) => (
         <div key={index} className="overflow-hidden rounded-[14px] bg-card">
           <div className="h-[138px] animate-pulse bg-line" />
@@ -28,6 +29,10 @@ function TeamSkeleton() {
 
 export default function AdminTeamsPage() {
   const { data: teams, error, loading, reload } = useLoad(listTeams);
+  const { assistantDocked } = useOutletContext() ?? {};
+  const gridClass = assistantDocked
+    ? 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3'
+    : 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
   const [adding, setAdding] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -74,7 +79,7 @@ export default function AdminTeamsPage() {
     return (
       <div className="px-4 pt-5 pb-8 sm:px-6 lg:px-7">
         {toolbar}
-        <TeamSkeleton />
+        <TeamSkeleton gridClassName={gridClass} />
       </div>
     );
   }
@@ -95,7 +100,7 @@ export default function AdminTeamsPage() {
     <div className="px-4 pt-5 pb-8 sm:px-6 lg:px-7">
       {toolbar}
 
-      <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={`mt-5 ${gridClass}`}>
         {shown.map((team) => (
           <TeamCard key={team._id} team={team} number={teams.indexOf(team)} onChanged={reload} />
         ))}

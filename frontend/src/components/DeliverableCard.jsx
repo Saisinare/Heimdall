@@ -481,9 +481,12 @@ export function HomeCard({ card, index }) {
   );
 }
 
-export function CardGridSkeleton({ count = 6 }) {
+export function CardGridSkeleton({
+  count = 6,
+  gridClassName = 'grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3',
+}) {
   return (
-    <div aria-label="Loading cards" className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div aria-label="Loading cards" className={gridClassName}>
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="overflow-hidden rounded-[14px] bg-card">
           <div className="h-[138px] animate-pulse bg-line" />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { listReports } from '../api/admin.js';
 import Button from '../components/Button.jsx';
 import CollectionHeader from '../components/CollectionHeader.jsx';
@@ -90,6 +90,10 @@ function ReportListRow({ report, index }) {
 
 export default function AdminReportsPage() {
   const { data: reports, error, loading, reload } = useLoad(listReports);
+  const { assistantDocked } = useOutletContext() ?? {};
+  const gridClass = assistantDocked
+    ? 'grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3'
+    : 'grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
   const [searchParams] = useSearchParams();
   const requestedView = searchParams.get('view');
   const viewKey = VIEWS[requestedView] ? requestedView : 'all';
@@ -126,10 +130,10 @@ export default function AdminReportsPage() {
   if (loading) {
     return (
       <div className="px-4 pt-5 pb-8 sm:px-6 lg:px-7">
-        <div className="max-w-[862px]">
+        <div className="w-full">
           {toolbar}
           <div className="mt-5">
-            <CardGridSkeleton />
+            <CardGridSkeleton gridClassName={gridClass} />
           </div>
         </div>
       </div>
@@ -139,7 +143,7 @@ export default function AdminReportsPage() {
   if (error) {
     return (
       <div className="px-4 pt-5 pb-8 sm:px-6 lg:px-7">
-        <div className="max-w-[862px]">
+        <div className="w-full">
           {toolbar}
           <div className="mt-5 space-y-4">
             <Message>{error.message}</Message>
@@ -152,7 +156,7 @@ export default function AdminReportsPage() {
 
   return (
     <div className="px-4 pt-5 pb-8 sm:px-6 lg:px-7">
-      <div className="max-w-[862px]">
+      <div className="w-full">
         {toolbar}
 
         {filtered.length === 0 ? (
@@ -184,7 +188,7 @@ export default function AdminReportsPage() {
             ) : null}
           </div>
         ) : viewMode === 'grid' ? (
-          <div className="mt-5 grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`mt-5 ${gridClass}`}>
             {filtered.map((report, index) => (
               <ReportCard key={report.reference} report={report} index={index} />
             ))}

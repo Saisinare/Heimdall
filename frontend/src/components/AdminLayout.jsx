@@ -4,7 +4,7 @@ import { getLogin, SIGNED_OUT } from '../api/admin.js';
 
 // Wraps every admin page: asks for a login first. The shell and menu live in App.jsx.
 // The backend checks the login again on every call, so this is not the real protection.
-export default function AdminLayout() {
+export default function AdminLayout({ assistantDocked = false }) {
   const [login, setLogin] = useState(getLogin);
 
   useEffect(() => {
@@ -15,5 +15,5 @@ export default function AdminLayout() {
 
   if (!login) return <Navigate to="/login" replace />;
 
-  return <Outlet />;
+  return <Outlet context={{ assistantDocked }} />;
 }
