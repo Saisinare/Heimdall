@@ -572,7 +572,7 @@ Run these from the main project folder.
 
 ## 18. Tests
 
-There are 95 backend tests and 15 frontend tests.
+There are 95 backend tests and 21 frontend tests.
 
 | File in `backend/tests/` | Tests | What it checks |
 |---|---|---|
@@ -599,6 +599,9 @@ Real Jira was tested by hand with one ticket, before each organization had its o
 | `adminReview.test.jsx` | 7 | Login, approve, Jira failure and retry, reject, duplicate, old login |
 | `reportBug.test.jsx` | 4 | Sending the form, tester fields, form errors, unknown link |
 | `reportStatus.test.jsx` | 3 | The status, unknown reference, Jira being down |
+| `signUp.test.jsx` | 2 | Adding an organization, and a name that is already used |
+| `teams.test.jsx` | 2 | Adding, editing and deleting a team |
+| `settings.test.jsx` | 2 | Connecting Jira, and Jira refusing |
 | `mainPath.test.jsx` | 1 | Report a bug, log in, approve it, check its status |
 
 - `fakeBackend.jsx` opens the real app and answers its calls. A test fails if the app calls a route that the test did not list.

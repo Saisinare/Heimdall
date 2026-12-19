@@ -240,7 +240,7 @@ npm --prefix frontend test
 
 The backend tests need MongoDB. They use the server in `MONGODB_URI`, but in a separate database called `heimdall_test`, so your real data is safe. They use a fake model and a fake Jira, so nothing is downloaded and no tickets are created.
 
-The frontend tests open the real app in a pretend browser page (jsdom), and type and click like a person: report a bug, approve it and check its status. The backend is fake, so they need no database. They do not check how the pages look.
+The frontend tests open the real app in a pretend browser page (jsdom), and type and click like a person: report a bug, approve it and check its status. They also cover signing up, managing teams and connecting Jira. The backend is fake, so they need no database. They do not check how the pages look.
 
 ## Known limitations
 
