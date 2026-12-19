@@ -49,7 +49,7 @@ function plural(count, one, many = `${one}s`) {
 }
 
 function linksFor(context) {
-  const { login, slug } = context;
+  const { slug } = context;
   const reportLink = slug ? `/o/${slug}` : '/login';
   return {
     login: { label: 'Log in', to: '/login' },
@@ -60,7 +60,7 @@ function linksFor(context) {
     tickets: { label: 'Open tickets in Jira', to: '/admin/reports?view=ticket' },
     teams: { label: 'Manage teams', to: '/admin/teams' },
     settings: { label: 'Open settings', to: '/admin/settings' },
-    reportForm: { label: login ? 'Open report form' : 'Log in for your link', to: reportLink },
+    reportForm: { label: slug ? 'Open report form' : 'Log in for your link', to: reportLink },
     status: { label: 'Check a status', to: slug ? `/o/${slug}/status` : '/login' },
   };
 }
@@ -557,7 +557,9 @@ export default function AssistantPanel({ open, onClose, isDesktop }) {
   const conversationRef = useRef(0);
   const userSentRef = useRef(false);
   const login = getLogin();
-  const context = { login, slug: login?.organization?.slug };
+  // Admins get links to their own organization. Visitors get the one in the address.
+  const slugInAddress = location.pathname.match(/^\/o\/([^/]+)/)?.[1];
+  const context = { login, slug: login?.organization?.slug ?? slugInAddress };
   const questions = questionsFor(location, context);
   const suggested = questions.slice(0, 3);
   const groups = [];
