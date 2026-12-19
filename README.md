@@ -342,6 +342,7 @@ Measure it yourself with `npm --prefix backend run accuracy`.
 - Bugs that sound alike can be different, such as a login failure on Android and on iOS. That is why an admin confirms every duplicate.
 - If Jira creates a ticket but its reply times out, a retry can create a second one.
 - It is set up to run on your own computer. Before putting it online, add HTTPS, because passwords and login tokens are sent to the backend.
+- Real Jira was tested once, before organizations were added: one ticket was created and showed as `Open`. Connecting through Settings, `In Progress` and `Resolved` are tested only with a fake Jira.
 - There are no email notifications or file attachments.
 
 **Future work:** more admins for each organization, password reset, email updates, and learning from the teams that admins choose.
@@ -352,15 +353,35 @@ I used Code0 to plan and build the first version of this project, for one organi
 
 ### Five tasks done with Code0
 
-| Task | What I asked for | How Code0 helped | Result |
-|---|---|---|---|
-| **1. Architecture** | Turn my drawing into a plan | Compared it with my brief, and asked about the two differences: admin approval and AI matching | A plan of 10 tasks, with admin approval and no paid AI service |
-| **2. Matching by meaning** | Match bugs to a description of each team | Measured the first version, found it got only 5 of 15 tuning bugs right, and tried four ways to improve it | Comparing sentence by sentence got 13 of 15 |
-| **3. Review and retry** | Approve reports and create tickets | Made sure that two clicks at the same moment create only one ticket, and tested it | One ticket for each approved report |
-| **4. Security check** | Review the code before finishing | Found that status checks had no limit, and confirmed that password guesses needed one | Both now have a limit, with tests |
-| **5. Frontend tests** | Test the frontend too | Planned and wrote 21 tests, then broke copies of the app in 12 ways to see if the tests noticed | All 12 were noticed, and one command checks the whole path |
+| Task | What I asked for | How Code0 helped | How it was checked | Result |
+|---|---|---|---|---|
+| **1. Architecture** | Turn my drawing into a plan | Compared it with my brief, and asked about the two differences: admin approval and AI matching | I answered both questions and approved the plan | A plan of 10 tasks, with admin approval and no paid AI service |
+| **2. Matching by meaning** | Match bugs to a description of each team | Measured the first version, found it got only 5 of 15 tuning bugs right, and tried four ways to improve it | Measured on 30 other sample bugs: 24 went to the right team | Comparing sentence by sentence got 13 of 15 |
+| **3. Review and retry** | Approve reports and create tickets | Made sure that two clicks at the same moment create only one ticket, and tested it | Tests for double clicks, a failing Jira and retry. In real Jira, retrying did not make a second ticket | One ticket for each approved report |
+| **4. Security check** | Review the code before finishing | Found that status checks had no limit, and confirmed that password guesses needed one | Tests go over each limit and expect to be refused | Both now have a limit, with tests |
+| **5. Frontend tests** | Test the frontend too | Planned and wrote 21 tests, then broke copies of the app in 12 ways to see if the tests noticed | All 21 tests pass on the real app, and fail on the broken copies | All 12 were noticed, and one command checks the whole path |
 
 Code0 also added the Swagger API docs and the logo, and took the screenshots on this page.
+
+I made the decisions and approved the plans. Code0 ran the tests, the measurements and the real Jira check.
+
+### Code0 in pictures
+
+**Planning.** Code0 offered several ways to match teams, and I answered in my own words. The task list is on the right.
+
+![Code0 asks how teams should be matched](docs/screenshots/code0-planning.png)
+
+**Team matching and tickets.** Code0's map of the files involved, from where a request arrives.
+
+![Code0 map of team matching and ticketing](docs/screenshots/code0-matching.png)
+
+**The whole project.** The backend is blue and the frontend is green. Arrows show which folder uses which.
+
+![Code0 graph of the backend and frontend folders](docs/screenshots/code0-graph.png)
+
+**The first version, finished.** All 10 planned tasks are done.
+
+<img src="docs/screenshots/code0-tasks.png" alt="All 10 tasks done in Code0" width="360">
 
 ### Other AI help
 
