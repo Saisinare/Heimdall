@@ -160,12 +160,18 @@ I made the decisions and approved the plans. Code0 ran the tests, the measuremen
 
 Code0 also added the API docs and the logo, and took the screenshots.
 
-<details>
-<summary><strong>Code0 in pictures</strong></summary>
+### Code0 in pictures
 
 **Planning.** Code0 offered several ways to match teams, and I answered in my own words.
 
 ![Code0 asks how teams should be matched](docs/screenshots/code0-planning.png)
+
+**The first version, finished.** All 10 planned tasks are done.
+
+<img src="docs/screenshots/code0-tasks.png" alt="All 10 tasks done in Code0" width="360">
+
+<details>
+<summary><strong>More Code0 screenshots</strong></summary>
 
 **Team matching and tickets.** Code0's map of the files involved.
 
@@ -174,10 +180,6 @@ Code0 also added the API docs and the logo, and took the screenshots.
 **The whole project.** The backend is blue and the frontend is green.
 
 ![Code0 graph of the backend and frontend folders](docs/screenshots/code0-graph.png)
-
-**The first version, finished.**
-
-<img src="docs/screenshots/code0-tasks.png" alt="All 10 tasks done in Code0" width="360">
 
 </details>
 
