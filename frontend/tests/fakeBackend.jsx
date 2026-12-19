@@ -18,6 +18,7 @@ export function openApp(address, replies) {
     calls.push({ route, sent, login: headers.Authorization });
 
     if (!(route in replies)) unexpected.push(route);
+    await new Promise((resolve) => setTimeout(resolve, 5)); // a real reply is never instant
     const reply = typeof replies[route] === 'function' ? replies[route](sent) : replies[route];
     return reply instanceof Response ? reply.clone() : Response.json(reply ?? null);
   });

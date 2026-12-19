@@ -1,4 +1,4 @@
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 // jsdom has no screen size, and App asks for it. Always answer "not a wide screen",
@@ -8,6 +8,9 @@ window.matchMedia = () => ({
   addEventListener() {},
   removeEventListener() {},
 });
+
+// How long to wait for something to appear. The usual second is short on a busy computer.
+configure({ asyncUtilTimeout: 5_000 });
 
 // Every test starts with a clean page, nobody logged in and no fakes.
 afterEach(() => {

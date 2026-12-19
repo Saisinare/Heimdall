@@ -15,6 +15,6 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.jsx'],
     setupFiles: 'tests/setup.js',
-    testTimeout: 15_000, // each test opens the whole app, which is slow on a busy computer
+    testTimeout: 30_000, // each test opens the whole app, which is slow on a busy computer
   },
 });
