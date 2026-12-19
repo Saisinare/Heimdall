@@ -362,6 +362,24 @@ I used Code0 to plan and build the first version of this project, for one organi
 
 Code0 also added the Swagger API docs and the logo, and took the screenshots on this page.
 
+### Code0 in pictures
+
+**Planning.** Code0 offered several ways to match teams, and I answered in my own words. The task list is on the right.
+
+![Code0 asks how teams should be matched](docs/screenshots/code0-planning.png)
+
+**Team matching and tickets.** Code0's map of the files involved, from where a request arrives.
+
+![Code0 map of team matching and ticketing](docs/screenshots/code0-matching.png)
+
+**The whole project.** The backend is blue and the frontend is green. Arrows show which folder uses which.
+
+![Code0 graph of the backend and frontend folders](docs/screenshots/code0-graph.png)
+
+**The first version, finished.** All 10 planned tasks are done.
+
+<img src="docs/screenshots/code0-tasks.png" alt="All 10 tasks done in Code0" width="360">
+
 ### Other AI help
 
 I also used Claude. It helped me compare project ideas and wrote the first brief. After the first version, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do. It also restyled the pages.
