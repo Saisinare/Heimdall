@@ -590,7 +590,7 @@ There are 95 backend tests and 15 frontend tests.
 - `testDatabase.js` is shared code. It stops at once if the database is not `heimdall_test`, because the tests delete data.
 - The tests use a fake model and a fake Jira. `app.locals` holds the model, Jira and limits, so a test can replace them.
 - The files run one at a time, because they share one database.
-- The frontend has no automated tests. It was clicked through in a real browser, using the fake Jira.
+- The frontend was also clicked through in a real browser, using the fake Jira.
 
 Real Jira was tested by hand with one ticket, before each organization had its own settings: a refusal followed by a retry, the ticket's content, a duplicate, and the `Open` status. `In Progress` and `Resolved` have been tested only with made-up Jira replies.
 
