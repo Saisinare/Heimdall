@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getLogin, getReport, getSettings, listReports, listTeams } from '../api/admin.js';
+import { getReportStatus } from '../api/reports.js';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import { PersonMark } from './Avatar.jsx';
@@ -35,6 +36,12 @@ function reviewLabel(status) {
   if (status === 'awaiting-review') return 'waiting for review';
   if (status === 'duplicate') return 'marked as duplicate';
   return status;
+}
+
+// What the reporter reads on the status page. "reply" is null if it could not be loaded.
+function reporterSees(reply) {
+  if (!reply) return 'could not be checked just now';
+  return reply.upToDate ? reply.status : `${reply.status} (last known)`;
 }
 
 function plural(count, one, many = `${one}s`) {
@@ -226,14 +233,19 @@ function questionsFor(location, context) {
         chip: `Summarize ${reference}`,
         hint: 'Suggestion, reason and status',
         run: async () => {
-          const report = await getReport(reference);
+          // Ask the public status page too. The status saved on a report is not what
+          // the reporter sees when the report was rejected or is a duplicate.
+          const [report, reply] = await Promise.all([
+            getReport(reference),
+            getReportStatus(slug, reference).catch(() => null),
+          ]);
           const lines = [
             `${report.reference}: ${report.title}`,
             `Suggested team: ${report.team}`,
             `Why: ${report.matchReason || 'No reason was recorded.'}`,
             `Review: ${reviewLabel(report.reviewStatus)}`,
             `Jira: ${report.jiraStatus === 'created' ? report.jiraKey || 'ticket created' : 'not created yet'}`,
-            `Reporter sees: ${report.lastKnownStatus}`,
+            `Reporter sees: ${reporterSees(reply)}`,
           ];
           if (report.duplicateOf) lines.push(`Duplicate of: ${report.duplicateOf}`);
           if (report.similarReports?.length) {
