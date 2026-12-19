@@ -359,7 +359,7 @@ I used Code0 to plan and build the first version of this project, for one organi
 | **2. Matching by meaning** | Match bugs to a description of each team | Measured the first version, found it got only 5 of 15 tuning bugs right, and tried four ways to improve it | Measured on 30 other sample bugs: 24 went to the right team | Comparing sentence by sentence got 13 of 15 |
 | **3. Review and retry** | Approve reports and create tickets | Made sure that two clicks at the same moment create only one ticket, and tested it | Tests for double clicks, a failing Jira and retry. In real Jira, retrying did not make a second ticket | One ticket for each approved report |
 | **4. Security check** | Review the code before finishing | Found that status checks had no limit, and confirmed that password guesses needed one | Tests go over each limit and expect to be refused | Both now have a limit, with tests |
-| **5. Frontend tests** | Test the frontend too | Planned and wrote 21 tests, then broke copies of the app in 12 ways to see if the tests noticed | All 21 tests pass on the real app, and fail on the broken copies | All 12 were noticed, and one command checks the whole path |
+| **5. Frontend tests** | Test the frontend too | Planned and wrote 21 tests, then broke copies of the app in 12 ways to see if the tests noticed | All 21 tests pass on the real app, and each broken copy made at least one test fail | All 12 were noticed, and one command checks the whole path |
 
 Code0 also added the Swagger API docs and the logo, and took the screenshots on this page.
 
