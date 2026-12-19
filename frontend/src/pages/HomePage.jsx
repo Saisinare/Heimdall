@@ -265,9 +265,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex h-[68px] max-w-[1180px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" aria-label="Heimdall home" className="flex shrink-0 items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-[11px] border border-line bg-white shadow-[0_8px_20px_-14px_rgba(35,27,18,0.5)]">
-              <Logo className="size-5" />
-            </span>
+            <Logo className="size-9" />
             <span className="text-[18px] font-semibold tracking-[-0.03em]">Heimdall</span>
           </Link>
 
@@ -803,9 +801,7 @@ export default function HomePage() {
       <footer className="border-t border-line bg-[#fbfaf8]">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-4 py-9 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-[10px] border border-line bg-white">
-              <Logo className="size-[18px]" />
-            </span>
+            <Logo className="size-8" />
             <div>
               <p className="text-[14px] leading-tight font-semibold tracking-[-0.02em]">Heimdall</p>
               <p className="text-[11.5px] text-muted">Bugs, read and routed with care.</p>

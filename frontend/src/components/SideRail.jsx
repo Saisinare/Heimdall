@@ -109,7 +109,7 @@ export default function SideRail({
         </button>
         {wide && (
           <Link to="/" onClick={handleNavigate} className="flex min-w-0 items-center gap-2 text-ink">
-            <Logo className="size-[22px]" />
+            <Logo className="size-7" />
             <span className="truncate text-[15px] font-semibold tracking-[-0.02em]">Heimdall</span>
           </Link>
         )}

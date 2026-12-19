@@ -530,13 +530,13 @@ function AssistantMessage({ message, onNavigate }) {
       {message.meta && (
         <p className="mb-2.5 flex items-center gap-1.5 text-[13px] text-muted">
           <span>Created</span>
-          <Logo className="size-[15px]" />
+          <Logo className="size-5" />
           <span className="font-medium text-ink/80">{message.meta}</span>
         </p>
       )}
       {message.meta === false && (
         <p className="mb-2.5 flex items-center gap-1.5 text-[13px] text-muted">
-          <Logo className="size-[15px]" />
+          <Logo className="size-5" />
           <span className="font-medium text-ink/80">Heimdall guide</span>
         </p>
       )}
