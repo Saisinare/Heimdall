@@ -387,7 +387,3 @@ I made the decisions and approved the plans. Code0 ran the tests, the measuremen
 
 I also used Claude. It helped me compare project ideas and wrote the first brief. After the first version, it wrote the code and tests for the change to many organizations: sign up and login, separate data, team management, Jira settings and matching by description only. I decided what that change should do. It also restyled the pages.
 
-### Credits
-
-- The look follows [ChronoTask by Outcrowd](https://dribbble.com/shots/25000009-ChronoTask-Landing-Page), with our own logo, text and code. The home page animations follow a reference video I chose, and use plain CSS.
-- The logo was made from Emil Doepler's painting "Heimdall an der Himmelsbrücke" (around 1905, public domain, from Wikimedia Commons). A script turned the painting into black and white strokes.
