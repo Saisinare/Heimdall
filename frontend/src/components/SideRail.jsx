@@ -5,8 +5,8 @@ import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import { PortraitAvatar } from './Avatar.jsx';
 
-// The narrow navigation rail on the left. Reports and Jira are the two universal
-// destinations; their sub-pages live in the workspace tabs at the top.
+// The narrow navigation rail on the left. The sub-pages of each section live in the
+// workspace tabs at the top.
 export default function SideRail({
   expanded = false,
   onToggleExpand,
@@ -25,6 +25,9 @@ export default function SideRail({
   const hasSlug = Boolean(slug);
   const reportLink = hasSlug ? `/o/${slug}` : '/login';
 
+  // An admin's own report form, even while looking at another organization's page.
+  const ownForm = login && `/o/${login.organization?.slug}`;
+
   const params = new URLSearchParams(location.search);
   const reportView = params.get('view') || 'all';
   const { pathname } = location;
@@ -42,15 +45,18 @@ export default function SideRail({
     activeSection = 'teams';
   } else if (pathname.startsWith('/admin/settings')) {
     activeSection = location.hash === '#jira' ? 'jira' : 'reports';
-  } else if (/^\/o\/[^/]+/.test(pathname)) {
+  } else if (pathname === ownForm || pathname === `${ownForm}/status`) {
+    activeSection = 'report-bug';
+  } else if (/^\/o\/[^/]+/.test(pathname) && !login) {
     activeSection = 'reports';
   }
 
   const items = [
     { key: 'reports', icon: 'megaphone', label: 'Reports', to: '/admin/reports' },
+    login && { key: 'report-bug', icon: 'file-text', label: 'Report a bug', to: ownForm },
     { key: 'jira', icon: 'share', label: 'Jira', to: '/admin/reports?view=ticket' },
     { key: 'teams', icon: 'users', label: 'Teams', to: '/admin/teams' },
-  ];
+  ].filter(Boolean);
 
   useEffect(() => {
     if (!accountOpen) return;
