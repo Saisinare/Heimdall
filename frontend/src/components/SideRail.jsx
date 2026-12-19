@@ -5,11 +5,13 @@ import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 import { PortraitAvatar } from './Avatar.jsx';
 
-// The narrow navigation rail on the left. Every icon is a real destination.
-// With the top button it can expand to show labels, and on phones it lives in a drawer.
+// The narrow navigation rail on the left. Reports and Jira are the two universal
+// destinations; their sub-pages live in the workspace tabs at the top.
 export default function SideRail({
   expanded = false,
   onToggleExpand,
+  assistantOpen = false,
+  onToggleAssistant,
   mobile = false,
   onNavigate,
   onCloseMobile,
@@ -22,47 +24,32 @@ export default function SideRail({
   const slug = location.pathname.match(/^\/o\/([^/]+)/)?.[1] ?? login?.organization?.slug;
   const hasSlug = Boolean(slug);
   const reportLink = hasSlug ? `/o/${slug}` : '/login';
-  const statusLink = hasSlug ? `/o/${slug}/status` : '/login';
 
   const params = new URLSearchParams(location.search);
   const reportView = params.get('view') || 'all';
-  const { pathname, hash } = location;
+  const { pathname } = location;
   const isReportList = pathname === '/admin/reports';
   const isReportDetail = pathname.startsWith('/admin/reports/');
+  const wide = expanded || mobile;
 
-  let activeKey = '';
+  let activeSection = '';
   if (isReportDetail) {
-    activeKey = 'reports';
+    activeSection = 'reports';
   } else if (isReportList) {
-    if (reportView === 'awaiting') activeKey = 'queue';
-    else if (reportView === 'pending') activeKey = 'pending';
-    else if (reportView === 'ticket') activeKey = 'ticket';
-    else activeKey = 'reports';
+    if (reportView === 'pending' || reportView === 'ticket') activeSection = 'jira';
+    else activeSection = 'reports';
   } else if (pathname.startsWith('/admin/teams')) {
-    activeKey = 'teams';
+    activeSection = 'teams';
   } else if (pathname.startsWith('/admin/settings')) {
-    activeKey = hash === '#link' ? 'share' : 'jira';
-  } else if (/^\/o\/[^/]+\/status/.test(pathname)) {
-    activeKey = 'globe';
+    activeSection = location.hash === '#jira' ? 'jira' : 'reports';
   } else if (/^\/o\/[^/]+/.test(pathname)) {
-    activeKey = 'report';
+    activeSection = 'reports';
   }
 
-  const ITEMS = [
-    { key: 'queue', icon: 'history', label: 'Review queue', to: '/admin/reports?view=awaiting' },
-    { key: 'reports', icon: 'megaphone', label: 'All reports', to: '/admin/reports' },
-    { key: 'ticket', icon: 'thumb', label: 'In Jira', to: '/admin/reports?view=ticket' },
-    { key: 'pending', icon: 'mail', label: 'Pending Jira', to: '/admin/reports?view=pending' },
+  const items = [
+    { key: 'reports', icon: 'megaphone', label: 'Reports', to: '/admin/reports' },
+    { key: 'jira', icon: 'share', label: 'Jira', to: '/admin/reports?view=ticket' },
     { key: 'teams', icon: 'users', label: 'Teams', to: '/admin/teams' },
-    { key: 'jira', icon: 'share', label: 'Jira connection', to: '/admin/settings#jira' },
-    { key: 'share', icon: 'media', label: 'Share report link', to: '/admin/settings#link' },
-    {
-      key: 'report',
-      icon: 'file-text',
-      label: hasSlug ? 'Submit a report' : 'Submit a report (admin)',
-      to: reportLink,
-    },
-    { key: 'globe', icon: 'globe', label: 'Status portal', to: statusLink },
   ];
 
   useEffect(() => {
@@ -91,7 +78,10 @@ export default function SideRail({
     onCloseMobile?.();
   }
 
-  const wide = expanded || mobile;
+  function handleChat() {
+    onToggleAssistant?.();
+    if (mobile) onCloseMobile?.();
+  }
 
   return (
     <aside
@@ -120,8 +110,8 @@ export default function SideRail({
       </div>
 
       <nav className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2.5 pt-4">
-        {ITEMS.map((item) => {
-          const active = activeKey === item.key;
+        {items.map((item) => {
+          const active = activeSection === item.key;
           return (
             <Link
               key={item.key}
@@ -134,7 +124,7 @@ export default function SideRail({
                 focus-visible:ring-2 focus-visible:ring-accent
                 ${
                   active
-                    ? 'bg-white text-ink shadow-[0_2px_10px_rgba(38,30,20,0.10)] ring-1 ring-black/[0.035]'
+                    ? 'bg-white text-ink'
                     : 'text-[#8b847b] hover:bg-white/70 hover:text-ink'
                 }`}
             >
@@ -158,6 +148,41 @@ export default function SideRail({
             </Link>
           );
         })}
+
+        <button
+          type="button"
+          onClick={handleChat}
+          aria-label={assistantOpen ? 'Close assistant' : 'Open assistant'}
+          aria-pressed={assistantOpen}
+          title={wide ? undefined : assistantOpen ? 'Close assistant' : 'Assistant'}
+          className={`group relative flex h-10 w-full shrink-0 cursor-pointer items-center rounded-[12px] outline-none
+            transition-colors focus-visible:ring-2 focus-visible:ring-accent
+            ${
+              assistantOpen
+                ? 'bg-ink text-white'
+                : 'text-[#8b847b] hover:bg-white/70 hover:text-ink'
+            }`}
+        >
+          <span className="grid size-10 shrink-0 place-items-center">
+            <Icon name="chats" className="size-[21px]" strokeWidth={assistantOpen ? 1.85 : 1.65} />
+          </span>
+          {wide && (
+            <span
+              className={`truncate pr-2 text-[13.5px] ${assistantOpen ? 'font-semibold' : 'font-medium'}`}
+            >
+              Assistant
+            </span>
+          )}
+          {!wide && (
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute left-[52px] z-50 hidden rounded-lg bg-ink px-2.5 py-1.5
+                text-[12px] font-medium whitespace-nowrap text-white shadow-lg group-hover:block"
+            >
+              {assistantOpen ? 'Close assistant' : 'Assistant'}
+            </span>
+          )}
+        </button>
       </nav>
 
       <div ref={accountRef} className="relative mt-2 shrink-0 px-2.5 pt-2 pb-3">
