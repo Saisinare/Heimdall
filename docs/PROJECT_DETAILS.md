@@ -189,6 +189,7 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 |---|---|
 | `README.md` | Introduction and setup |
 | `docs/screenshots/` | Pictures used in the README |
+| `docs/heimdall-ad.mp4` | The 55-second video linked from the README |
 | `.code0/tasks/` | The Code0 task list |
 | `.gitignore` | Keeps secrets, packages and build output out of Git |
 
