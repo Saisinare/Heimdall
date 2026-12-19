@@ -33,17 +33,12 @@ Someone usually has to read every bug report, work out which team owns it and wr
 
 ![An admin reviews a report](docs/screenshots/admin-review.png)
 
-<details>
-<summary><strong>More screenshots</strong></summary>
-
 | | |
 |---|---|
 | **Home page** ![Home page](docs/screenshots/home.png) | **Report a bug** ![Report form](docs/screenshots/report-form.png) |
 | **The reference** ![Reference](docs/screenshots/reference.png) | **Check the status** ![Status page](docs/screenshots/status.png) |
 | **All reports** ![Report list](docs/screenshots/admin-reports.png) | **Teams** ![Teams](docs/screenshots/admin-teams.png) |
 | **Share the link and connect Jira** ![Settings](docs/screenshots/admin-settings.png) | **API docs** ![API docs](docs/screenshots/api-docs.png) |
-
-</details>
 
 ## Technologies
 
@@ -57,6 +52,22 @@ Someone usually has to read every bug report, work out which team owns it and wr
 | Tests | Node's test runner, Supertest, Vitest, Testing Library |
 
 ## Architecture
+
+### Main architecture
+
+```mermaid
+flowchart TD
+    User["End user or tester"] <-->|"bug report / reference and status"| React["React frontend"]
+    Admin["Admin"] <-->|"review, approve, reject"| React
+    React <-->|"/api"| Express["Express backend"]
+    Express <--> Mongo[("MongoDB<br/>organizations, teams, reports")]
+    Express <-->|"bug text / meaning as numbers"| Model["Matching model<br/>runs inside the backend"]
+    Express <-->|"only after approval"| Jira["The organization's own Jira Cloud"]
+```
+
+Everything goes through the backend. The frontend never talks to MongoDB or Jira directly.
+
+### In short
 
 ```mermaid
 flowchart LR
@@ -170,9 +181,6 @@ Code0 also added the API docs and the logo, and took the screenshots.
 
 <img src="docs/screenshots/code0-tasks.png" alt="All 10 tasks done in Code0" width="360">
 
-<details>
-<summary><strong>More Code0 screenshots</strong></summary>
-
 **Team matching and tickets.** Code0's map of the files involved.
 
 ![Code0 map of team matching and ticketing](docs/screenshots/code0-matching.png)
@@ -180,8 +188,6 @@ Code0 also added the API docs and the logo, and took the screenshots.
 **The whole project.** The backend is blue and the frontend is green.
 
 ![Code0 graph of the backend and frontend folders](docs/screenshots/code0-graph.png)
-
-</details>
 
 **Other AI help.** Claude helped me compare ideas and wrote the first brief. Later it wrote the code and tests for many organizations, restyled the pages and made the video, which uses an ElevenLabs voice. I decided what each change should do.
 
