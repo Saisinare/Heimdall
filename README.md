@@ -8,7 +8,7 @@
   Reads a bug report, suggests the right team, and creates the Jira ticket once a person approves.
 </p>
 
-[![Watch the 55-second video](docs/screenshots/video-cover.png)](docs/heimdall-ad.mp4)
+[![Watch the 55-second video](docs/screenshots/video-cover.png)](https://drive.google.com/file/d/1j62XjYuo2q_uPBwzrYYXWfxbxcE9703s/view?usp=sharing)
 
 ## The problem
 
