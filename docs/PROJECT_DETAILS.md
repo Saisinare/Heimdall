@@ -79,6 +79,7 @@ route -> middleware (limits, login, form checks) -> controller -> services -> mo
 | | Mongoose 9 | Talking to MongoDB |
 | | express-rate-limit 8 | Limiting how often one person can call a route |
 | | jsonwebtoken 9 | Login tokens |
+| | swagger-ui-express 5 | The API docs page |
 | | @huggingface/transformers 4 | Running the AI model on this computer |
 | Frontend | React 19 | The pages |
 | | React Router 7 | Moving between pages without reloading |
@@ -106,6 +107,7 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/security/password.js` | Hashes and checks passwords |
 | `src/security/loginToken.js` | Makes and reads login tokens |
 | `src/security/encryption.js` | Encrypts and decrypts Jira tokens |
+| `src/docs/openapi.js` | Describes every route, for the Swagger page |
 | `src/routes/authRoutes.js` | Sign up and login |
 | `src/routes/organizationRoutes.js` | Public routes, under an organization's link |
 | `src/routes/adminRoutes.js` | Admin routes, all behind the login |
@@ -422,6 +424,10 @@ The user never sees the Jira key, the link, an error, or the original's referenc
 
 ## 13. API
 
+Swagger shows every route at `http://localhost:5000/api/docs`, where you can also try them. To use the admin routes, run **Log in**, press **Authorize** and paste the token. "Try it out" makes real calls. The same description is at `/api/docs.json`, for tools such as Postman.
+
+The description is written by hand in `src/docs/openapi.js`. A test fails if a route is missing from it.
+
 | Route | Who | Send | Get back |
 |---|---|---|---|
 | `POST /api/auth/signup` | Anyone | `{ name, adminEmail, password }` | `201` and `{ token, organization }` |
@@ -561,7 +567,7 @@ Run these from the main project folder.
 
 ## 18. Tests
 
-There are 90 tests.
+There are 95 tests.
 
 | File in `backend/tests/` | Tests | What it checks |
 |---|---|---|
@@ -574,6 +580,7 @@ There are 90 tests.
 | `adminTeams.test.js` | 8 | Listing, adding, editing and deleting teams |
 | `reportStatus.test.js` | 7 | Every status, Jira being down, no Jira details shown, the limit |
 | `submitReport.test.js` | 7 | Saving, model failure, references, the limit |
+| `apiDocs.test.js` | 5 | Every route is in the API docs, and the page opens |
 
 - `testDatabase.js` is shared code. It stops at once if the database is not `heimdall_test`, because the tests delete data.
 - The tests use a fake model and a fake Jira. `app.locals` holds the model, Jira and limits, so a test can replace them.

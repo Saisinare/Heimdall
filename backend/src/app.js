@@ -1,4 +1,6 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { openapi } from './docs/openapi.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -23,6 +25,10 @@ app.use(express.json()); // lets us read JSON sent by the frontend
 app.use('/api/auth', authRoutes);
 app.use('/api/organizations', organizationRoutes);
 app.use('/api/admin', adminRoutes);
+
+// The API docs: a page to read and try the routes, and the same as a file.
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: 'Heimdall API' }));
+app.get('/api/docs.json', (req, res) => res.json(openapi));
 
 // These two must stay last.
 app.use(notFound);
