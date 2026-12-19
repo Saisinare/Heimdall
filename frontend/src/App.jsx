@@ -81,55 +81,72 @@ export default function App() {
 
   const toggleAssistant = () => setAssistantOpen((open) => !open);
 
+  const inJiraSection =
+    (isReportList && ['pending', 'ticket'].includes(view)) ||
+    (pathname.startsWith('/admin/settings') && hash === '#jira');
+  const inTeamsSection = pathname.startsWith('/admin/teams');
+
   let tabs;
   if (isAdmin) {
-    const isReportsTab =
-      detailMatch || (isReportList && !['awaiting', 'pending'].includes(view));
-    tabs = [
-      {
-        key: 'awaiting',
-        label: 'To review',
-        icon: 'tasks',
-        to: '/admin/reports?view=awaiting',
-        active: isReportList && view === 'awaiting',
-      },
-      {
-        key: 'pending',
-        label: 'Pending',
-        icon: 'calendar',
-        to: '/admin/reports?view=pending',
-        active: isReportList && view === 'pending',
-      },
-      {
-        key: 'reports',
-        label: 'Reports',
-        icon: 'deliverables',
-        to: '/admin/reports',
-        active: Boolean(isReportsTab),
-      },
-      {
-        key: 'teams',
-        label: 'Teams',
-        icon: 'automations',
-        to: '/admin/teams',
-        active: pathname.startsWith('/admin/teams'),
-      },
-      {
-        key: 'settings',
-        label: 'Settings',
-        icon: 'metrics',
-        to: '/admin/settings',
-        active: pathname.startsWith('/admin/settings'),
-      },
-      {
-        key: 'chats',
-        label: 'Chats',
-        icon: 'chats',
-        onClick: toggleAssistant,
-        pressed: assistantOpen,
-        title: assistantOpen ? 'Hide assistant' : 'Show assistant',
-      },
-    ];
+    if (inJiraSection) {
+      tabs = [
+        {
+          key: 'ticket',
+          label: 'In Jira',
+          icon: 'thumb',
+          to: '/admin/reports?view=ticket',
+          active: isReportList && view === 'ticket',
+        },
+        {
+          key: 'pending',
+          label: 'Pending in Jira',
+          icon: 'calendar',
+          to: '/admin/reports?view=pending',
+          active: isReportList && view === 'pending',
+        },
+        {
+          key: 'jira',
+          label: 'Jira connection',
+          icon: 'settings',
+          to: '/admin/settings#jira',
+          active: pathname.startsWith('/admin/settings') && hash === '#jira',
+        },
+      ];
+    } else if (inTeamsSection) {
+      tabs = [
+        {
+          key: 'teams',
+          label: 'Teams',
+          icon: 'automations',
+          to: '/admin/teams',
+          active: true,
+        },
+      ];
+    } else {
+      tabs = [
+        {
+          key: 'reports',
+          label: 'All reports',
+          icon: 'deliverables',
+          to: '/admin/reports',
+          active: (isReportList && view === 'all') || Boolean(detailMatch),
+        },
+        {
+          key: 'awaiting',
+          label: 'To review',
+          icon: 'tasks',
+          to: '/admin/reports?view=awaiting',
+          active: isReportList && view === 'awaiting',
+        },
+        {
+          key: 'share',
+          label: 'Share link',
+          icon: 'media',
+          to: '/admin/settings#link',
+          active: pathname.startsWith('/admin/settings'),
+        },
+      ];
+    }
   } else if (isOrgPage) {
     tabs = [
       {
@@ -151,14 +168,6 @@ export default function App() {
         label: login ? 'Reports' : 'Admin',
         icon: 'lock',
         to: login ? '/admin/reports' : '/login',
-      },
-      {
-        key: 'chats',
-        label: 'Chats',
-        icon: 'chats',
-        onClick: toggleAssistant,
-        pressed: assistantOpen,
-        title: assistantOpen ? 'Hide assistant' : 'Show assistant',
       },
     ];
   } else {
@@ -183,14 +192,6 @@ export default function App() {
         icon: 'deliverables',
         to: '/admin/reports',
       },
-      {
-        key: 'chats',
-        label: 'Chats',
-        icon: 'chats',
-        onClick: toggleAssistant,
-        pressed: assistantOpen,
-        title: assistantOpen ? 'Hide assistant' : 'Show assistant',
-      },
     ].filter(Boolean);
   }
 
@@ -204,11 +205,12 @@ export default function App() {
       pending: 'Pending Jira',
       ticket: 'In Jira',
     };
-    crumbs = ['Reports', titles[view] || titles.all];
+    const section = ['pending', 'ticket'].includes(view) ? 'Jira' : 'Reports';
+    crumbs = [section, titles[view] || titles.all];
   } else if (pathname.startsWith('/admin/teams')) {
-    crumbs = ['Reports', 'Teams'];
+    crumbs = ['Workspace', 'Teams'];
   } else if (pathname.startsWith('/admin/settings')) {
-    crumbs = ['Workspace', 'Settings'];
+    crumbs = hash === '#jira' ? ['Jira', 'Connection'] : ['Reports', 'Share link'];
   } else if (pathname === '/login') {
     crumbs = ['Workspace', 'Log in'];
   } else if (pathname === '/signup') {
@@ -225,6 +227,8 @@ export default function App() {
         <SideRail
           expanded={railExpanded}
           onToggleExpand={() => setRailExpanded((open) => !open)}
+          assistantOpen={assistantOpen}
+          onToggleAssistant={toggleAssistant}
         />
       </div>
 
@@ -239,6 +243,8 @@ export default function App() {
           <div className="relative h-full w-[218px] shadow-[18px_0_50px_-25px_rgba(30,22,15,0.45)]">
             <SideRail
               mobile
+              assistantOpen={assistantOpen}
+              onToggleAssistant={toggleAssistant}
               onCloseMobile={() => setMobileRailOpen(false)}
               onNavigate={() => setMobileRailOpen(false)}
             />
