@@ -10,7 +10,13 @@
 
 [![Watch the 55-second video](docs/screenshots/video-cover.png)](docs/heimdall-ad.mp4)
 
+## The problem
+
 Someone usually has to read every bug report, work out which team owns it and write the ticket by hand. Heimdall suggests the team, shows why, and points out similar earlier reports. A person still makes the decision.
+
+1. **A user or tester** reports a bug and gets a reference such as `REP-101`.
+2. **An admin** checks the suggested team, then approves, links a duplicate or rejects.
+3. **A developer** gets a Jira ticket, and the reporter can follow its status.
 
 ## Features
 
@@ -21,6 +27,9 @@ Someone usually has to read every bug report, work out which team owns it and wr
 - Reports are saved before Jira is called, so nothing is lost if Jira fails
 - Reporters follow progress with a reference such as `REP-101`, and never see Jira
 - Every organization has its own report link, teams, reports and Jira
+- Every form is checked again on the server, and errors say which field to fix
+
+## Screenshots
 
 ![An admin reviews a report](docs/screenshots/admin-review.png)
 
@@ -36,7 +45,18 @@ Someone usually has to read every bug report, work out which team owns it and wr
 
 </details>
 
-## How it works
+## Technologies
+
+| Part | Uses |
+|---|---|
+| Frontend | React, React Router, Vite, Tailwind CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB with Mongoose |
+| Team matching | Transformers.js, running inside the backend |
+| Tickets | Jira Cloud REST API |
+| Tests | Node's test runner, Supertest, Vitest, Testing Library |
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -48,6 +68,8 @@ flowchart LR
     Express -->|"after approval"| Jira["Jira Cloud"]
 ```
 
+In the backend, `routes/` pass each request to `controllers/`, and the real work is in `services/`. The frontend has one file per screen in `pages/`.
+
 The team is chosen in three steps:
 
 1. **By meaning.** A small model inside the backend compares the bug with each team's description.
@@ -55,8 +77,6 @@ The team is chosen in three steps:
 3. **By a person**, if neither helps.
 
 On 30 sample bugs, it chose the right team for 24, left 3 for a person and got 3 wrong. This is a small test with made-up bugs.
-
-**Built with** React, Vite, Tailwind CSS, Node.js, Express, MongoDB, Transformers.js and the Jira Cloud API.
 
 ## Setup
 
@@ -77,14 +97,29 @@ Copy `backend/.env.example` to `backend/.env` and fill it in:
 | `MONGODB_URI` | Your connection string, with the database name `heimdall_orgs` |
 | `JWT_SECRET` and `ENCRYPTION_KEY` | Two different long random texts |
 
-Then run each line in its own terminal, and open http://localhost:5173:
+This makes one random text:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+## Run
+
+Run each line in its own terminal, then open http://localhost:5173:
 
 ```
 npm --prefix backend run dev
 npm --prefix frontend run dev
 ```
 
-Add an organization, open its report link and report a bug. A fake Jira is used until you connect a real one in Settings. The API can be tried at http://localhost:5000/api/docs.
+To try it:
+
+1. Choose **Add your organization**. Settings opens with your report link.
+2. Open the link and report "Payment fails at checkout".
+3. Go to **Reports**, open it and approve it. It gets a ticket from a fake Jira, such as `DEMO-101`.
+4. Open **Check status** on your report link and enter `REP-101`.
+
+To create real tickets, connect your own Jira in Settings. The API can be tried at http://localhost:5000/api/docs.
 
 ## Tests
 
@@ -93,7 +128,10 @@ npm --prefix backend test
 npm --prefix frontend test
 ```
 
-There are 95 backend tests and 21 frontend tests. Backend tests need MongoDB and use a separate database, `heimdall_test`. Jira and the model are fake in tests.
+- **95 backend tests** cover form checks, API replies, what is saved in MongoDB, team matching, login and Jira errors. They need MongoDB and use a separate database, `heimdall_test`.
+- **21 frontend tests** cover the whole path from bug to ticket, login, sign up, teams and settings.
+
+Jira and the model are fake in tests.
 
 ## Known limitations
 
@@ -108,13 +146,17 @@ There are 95 backend tests and 21 frontend tests. Backend tests need MongoDB and
 
 I planned and built the first version with Code0, one task at a time. I drew the architecture, made the decisions and approved the plans. Code0 asked questions, wrote the code and tests, and explained each step.
 
-| Task | How Code0 helped | How it was checked |
-|---|---|---|
-| **Architecture** | Turned my drawing into a plan, and asked about admin approval and AI matching | I answered both questions and approved the plan of 10 tasks |
-| **Matching by meaning** | Found the first version got only 5 of 15 tuning bugs right. Comparing sentence by sentence got 13 | Measured on 30 other sample bugs: 24 right |
-| **Review and retry** | Made sure two clicks at the same moment create only one ticket | Tests for double clicks, a failing Jira and retry, and one real Jira ticket |
-| **Security check** | Found that status checks had no limit, and confirmed that password guesses needed one | Tests go over each limit and expect to be refused |
-| **Frontend tests** | Planned and wrote 21 tests | Broke copies of the app in 12 ways. The tests noticed all 12 |
+### Five tasks done with Code0
+
+| Task | How Code0 helped | What was verified | Final outcome |
+|---|---|---|---|
+| **1. Architecture** | Turned my drawing into a plan, and asked about admin approval and AI matching | I answered both questions and approved the plan | 10 tasks, with admin approval and no paid AI service |
+| **2. Matching by meaning** | Measured the first version, found only 5 of 15 tuning bugs right, and tried four ways to improve it | Measured on 30 other sample bugs: 24 right | Comparing sentence by sentence got 13 of 15 |
+| **3. Review and retry** | Made sure two clicks at the same moment create only one ticket | Tests for double clicks, a failing Jira and retry. Retrying in real Jira did not make a second ticket | One ticket for each approved report |
+| **4. Security check** | Found that status checks had no limit, and confirmed that password guesses needed one | Tests go over each limit and expect to be refused | Both now have a limit |
+| **5. Frontend tests** | Planned and wrote 21 tests | Broke copies of the app in 12 ways to see if the tests noticed | All 12 were noticed |
+
+I made the decisions and approved the plans. Code0 ran the tests, the measurements and the real Jira check.
 
 Code0 also added the API docs and the logo, and took the screenshots.
 
