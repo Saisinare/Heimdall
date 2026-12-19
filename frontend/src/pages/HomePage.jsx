@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { getLogin } from '../api/admin.js';
+import heimdall from '../assets/heimdall.png';
 import {
   Artwork,
   CARD_BACKGROUNDS,
@@ -144,16 +145,17 @@ function HeroCollage() {
 
       {/* Blue cover */}
       <div className="absolute top-[6%] left-[2%] z-20 w-[62%] -rotate-[3deg] overflow-hidden rounded-[16px] bg-card shadow-[0_26px_48px_-24px_rgba(32,25,18,0.48)] ring-1 ring-black/5 sm:rounded-[18px]">
-        <div className="h-[104px] sm:h-[182px]">
-          <Artwork
-            theme={0}
-            data={{
-              eyebrow: 'BUG REPORT ROUTER',
-              title: 'Every bug, read and routed.',
-              pill: 'Heimdall',
-              dot: '#f97316',
-            }}
-          />
+        <div className="relative h-[124px] overflow-hidden bg-[#2f49cf] text-white sm:h-[204px]">
+          {/* The figure from the logo, without its tile */}
+          <img src={heimdall} alt="" className="absolute right-[7%] bottom-0 h-full w-auto max-w-none" />
+          <div className="relative px-2.5 pt-2.5 sm:px-3.5 sm:pt-3.5">
+            <p className="text-[6.5px] font-semibold tracking-[0.17em] text-white/80 sm:text-[8.5px]">
+              BUG REPORT ROUTER
+            </p>
+            <p className="mt-1 max-w-[46%] font-serif text-[15px] leading-[0.98] tracking-[-0.01em] sm:mt-1.5 sm:text-[25px]">
+              Every bug, read and routed.
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3.5 sm:py-2.5">
           <Icon name="brief" className="size-3.5 shrink-0 text-leaf sm:size-4" />
@@ -220,7 +222,7 @@ function HeroCollage() {
       </div>
 
       {/* Floating route chip */}
-      <div className="absolute top-[41%] left-[31%] z-30 flex -rotate-[2deg] items-center gap-2 rounded-[12px] border border-line bg-white px-2.5 py-2 shadow-[0_18px_38px_-18px_rgba(32,25,18,0.45)] sm:gap-2.5 sm:rounded-[14px] sm:px-3.5 sm:py-2.5">
+      <div className="absolute top-[50%] left-[31%] z-30 flex -rotate-[2deg] items-center gap-2 rounded-[12px] border border-line bg-white px-2.5 py-2 shadow-[0_18px_38px_-18px_rgba(32,25,18,0.45)] sm:gap-2.5 sm:rounded-[14px] sm:px-3.5 sm:py-2.5">
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-leaf text-white sm:size-7">
           <Icon name="check" className="size-3.5 sm:size-4" strokeWidth={2.3} />
         </span>

@@ -166,7 +166,7 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/components/Menu.jsx` | The menu on every page. Its links depend on who is looking |
 | `src/components/Icon.jsx` | The small line icons |
 | `src/components/Logo.jsx` | The logo: a close crop for small sizes, and the whole figure |
-| `src/assets/` | The two logo images, made from a public domain painting by Emil Doepler |
+| `src/assets/` | The two logo images, and the figure alone for the home page. Made from a public domain painting by Emil Doepler |
 | `src/components/PageTitle.jsx` | A page heading with an optional grey second line |
 | `src/components/landing/` | One file for each part of the home page, such as `Hero.jsx` and `Features.jsx` |
 | `src/components/landing/Reveal.jsx` | Adds the class `seen` when its content scrolls into view |
