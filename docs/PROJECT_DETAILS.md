@@ -87,6 +87,9 @@ route -> middleware (limits, login, form checks) -> controller -> services -> mo
 | | Vite 8 | Development server and build |
 | Tests | Node's own test runner | Running the tests |
 | | supertest 7 | Calling the API from tests |
+| | Vitest 5 | Running the frontend tests |
+| | jsdom 29 | A pretend browser page for the frontend tests |
+| | Testing Library | Finding, typing and clicking like a person |
 
 The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns text into 384 numbers.
 
@@ -563,12 +566,13 @@ Run these from the main project folder.
 | `npm --prefix frontend run dev` | Starts the frontend on http://localhost:5173 |
 | `npm --prefix frontend run build` | Builds the frontend into `frontend/dist` |
 | `npm --prefix frontend run preview` | Shows the built frontend |
-| `npm --prefix backend test` | Runs the tests |
+| `npm --prefix backend test` | Runs the backend tests |
+| `npm --prefix frontend test` | Runs the frontend tests |
 | `npm --prefix backend run accuracy` | Measures the matching |
 
 ## 18. Tests
 
-There are 95 tests.
+There are 95 backend tests and 15 frontend tests.
 
 | File in `backend/tests/` | Tests | What it checks |
 |---|---|---|
@@ -589,6 +593,17 @@ There are 95 tests.
 - The frontend has no automated tests. It was clicked through in a real browser, using the fake Jira.
 
 Real Jira was tested by hand with one ticket, before each organization had its own settings: a refusal followed by a retry, the ticket's content, a duplicate, and the `Open` status. `In Progress` and `Resolved` have been tested only with made-up Jira replies.
+
+| File in `frontend/tests/` | Tests | What it checks |
+|---|---|---|
+| `adminReview.test.jsx` | 7 | Login, approve, Jira failure and retry, reject, duplicate, old login |
+| `reportBug.test.jsx` | 4 | Sending the form, tester fields, form errors, unknown link |
+| `reportStatus.test.jsx` | 3 | The status, unknown reference, Jira being down |
+| `mainPath.test.jsx` | 1 | Report a bug, log in, approve it, check its status |
+
+- `fakeBackend.jsx` opens the real app and answers its calls. A test fails if the app calls a route that the test did not list.
+- `setup.js` cleans up after each test.
+- The replies are fakes, so the backend tests must still check the real ones. Layout is not checked.
 
 ## 19. Accuracy
 
