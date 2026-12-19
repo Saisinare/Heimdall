@@ -10,4 +10,11 @@ export default defineConfig({
       '/api': 'http://localhost:5000',
     },
   },
+  // Used by "npm test". jsdom is a pretend browser page, so no real browser is needed.
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.jsx'],
+    setupFiles: 'tests/setup.js',
+    testTimeout: 30_000, // each test opens the whole app, which is slow on a busy computer
+  },
 });
