@@ -163,13 +163,9 @@ export default function App() {
         to: `/o/${slug}/status`,
         active: pathname.endsWith('/status'),
       },
-      {
-        key: 'admin',
-        label: login ? 'Reports' : 'Admin',
-        icon: 'lock',
-        to: login ? '/admin/reports' : '/login',
-      },
-    ];
+      // Admins already have Reports in the side rail.
+      !login && { key: 'admin', label: 'Admin', icon: 'lock', to: '/login' },
+    ].filter(Boolean);
   } else {
     tabs = [
       {
