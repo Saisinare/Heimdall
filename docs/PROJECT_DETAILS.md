@@ -27,6 +27,7 @@ This file explains how every part of Heimdall works and why it was built that wa
 21. [Known limitations](#21-known-limitations)
 22. [Common problems](#22-common-problems)
 23. [Words used in this project](#23-words-used-in-this-project)
+24. [Putting it online](#24-putting-it-online)
 
 ## 1. What Heimdall does
 
@@ -105,6 +106,8 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `src/slug.js` | Turns a name into text for links and Jira labels |
 | `src/httpError.js` | Makes an error with a status code and a message that is safe to show |
 | `src/config/db.js` | Connects to MongoDB and disconnects |
+| `src/config/hosting.js` | Settings used only online: which website may call the backend, and how many proxies to trust |
+| `src/downloadModel.js` | Downloads the AI model while the host builds the backend |
 | `src/config/matching.js` | The cut-off scores for comparing meanings |
 | `src/data/startingTeams.js` | The three teams every new organization starts with |
 | `src/security/password.js` | Hashes and checks passwords |
@@ -146,7 +149,9 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | File | What it does |
 |---|---|
 | `index.html` | The single HTML page that React fills |
-| `vite.config.js` | Turns on React and Tailwind, and passes `/api` to the backend |
+| `vite.config.js` | Turns on React and Tailwind, and passes `/api` to the backend. Stops a Vercel build that has no `VITE_API_URL` |
+| `vercel.json` | Tells Vercel to open the app for every address, such as `/o/acme` |
+| `.env.example` | The one frontend setting, used only online |
 | `src/main.jsx` | Starts React |
 | `src/App.jsx` | The header, the menu and the list of pages |
 | `src/index.css` | Loads Tailwind and sets the project's colours |
@@ -190,6 +195,7 @@ The AI model is `Xenova/all-MiniLM-L6-v2`, in its smaller `q8` version. It turns
 | `README.md` | Introduction and setup |
 | `docs/screenshots/` | Pictures used in the README |
 | `docs/heimdall-ad.mp4` | A copy of the 55-second video. The README links to it on Google Drive |
+| `render.yaml` | Tells Render how to build and run the backend |
 | `.code0/tasks/` | The Code0 task list |
 | `.gitignore` | Keeps secrets, packages and build output out of Git |
 
@@ -203,6 +209,10 @@ These are in `backend/.env`, which Git ignores. The backend reads them only when
 | `MONGODB_URI` | Database address, including `/heimdall_orgs` | MongoDB on this computer |
 | `JWT_SECRET` | Signs the login tokens. Changing it logs everyone out | The backend does not start |
 | `ENCRYPTION_KEY` | Encrypts the Jira tokens. If it changes, every organization must enter its token again | The backend does not start |
+| `FRONTEND_URL` | Online only: the website that may call the backend from another address | No other address may |
+| `TRUST_PROXY_HOPS` | Online only: how many proxies the host puts in front of the backend | No proxy is trusted |
+
+The frontend has one setting, `VITE_API_URL`, also only for online. It is the address of the backend, and it is read when the frontend is built.
 
 Jira settings are not here. Each organization enters its own on the Settings page.
 
@@ -453,6 +463,8 @@ The description is written by hand in `src/docs/openapi.js`. A test fails if a r
 | `GET /api/admin/settings` | Admin | | `{ name, slug, jira }`, without the token |
 | `PUT /api/admin/settings/jira` | Admin | `{ baseUrl, email, token, projectKey }` | The saved settings |
 
+`GET /api/health` is for the host, and is not in Swagger. It answers `{ status, yourAddress }`.
+
 Admin calls need the header `Authorization: Bearer` with the login token. Admin replies about reports also include `jiraUrl` and `reportCount`, and never include the embedding.
 
 Example:
@@ -521,7 +533,7 @@ The browser keeps the login token only until the tab is closed. The backend chec
 Before putting Heimdall online:
 
 - Use HTTPS, because passwords and login tokens are sent to the backend.
-- If it runs behind a proxy, set Express's `trust proxy`. Otherwise all visitors look like one person to the limits.
+- Behind a proxy, set `TRUST_PROXY_HOPS` correctly. Otherwise all visitors look like one person to the limits, or can fake their address. See [section 24](#24-putting-it-online).
 - Confirm email addresses, so nobody can sign up with someone else's.
 
 ## 16. Frontend
@@ -573,7 +585,7 @@ Run these from the main project folder.
 
 ## 18. Tests
 
-There are 95 backend tests and 21 frontend tests.
+There are 100 backend tests and 21 frontend tests.
 
 | File in `backend/tests/` | Tests | What it checks |
 |---|---|---|
@@ -587,6 +599,7 @@ There are 95 backend tests and 21 frontend tests.
 | `reportStatus.test.js` | 7 | Every status, Jira being down, no Jira details shown, the limit |
 | `submitReport.test.js` | 7 | Saving, model failure, references, the limit |
 | `apiDocs.test.js` | 5 | Every route is in the API docs, and the page opens |
+| `hosting.test.js` | 5 | Only the frontend may call from another address, proxies, the health check |
 
 - `testDatabase.js` is shared code. It stops at once if the database is not `heimdall_test`, because the tests delete data.
 - The tests use a fake model and a fake Jira. `app.locals` holds the model, Jira and limits, so a test can replace them.
@@ -640,7 +653,7 @@ Real Jira was tested by hand with one ticket, before each organization had its o
 
 ## 21. Known limitations
 
-- It is set up to run on your own computer and is not deployed.
+- On Render's free plan the backend sleeps after 15 quiet minutes. The next visitor waits about a minute.
 - Each organization has one admin. There is no password reset, and email addresses are not confirmed.
 - Signing out forgets the login token in the browser, but a copied token works until its 8 hours are over.
 - Anyone with an organization's link who guesses a reference can see that report's status.
@@ -682,3 +695,29 @@ Real Jira was tested by hand with one ticket, before each organization had its o
 | Middleware | Code that runs before a controller |
 | Rate limit | How often one person may do something |
 | Duplicate | A report about a bug that was already reported |
+
+## 24. Putting it online
+
+The backend runs on Render and the frontend on Vercel, both from the `main` branch. Both give HTTPS.
+
+**1. Backend on Render**
+
+1. Choose **New > Blueprint** and connect this repository. Render reads `render.yaml`. To use a region near your database, add `region` to that file first, because it cannot be changed later.
+2. Enter `MONGODB_URI`. Use a new database name, such as `/heimdall_prod`, so your own test data stays apart.
+3. For `FRONTEND_URL`, enter `https://example.com` for now. Render makes `JWT_SECRET` and `ENCRYPTION_KEY` itself.
+4. In Atlas, under Network Access, add the addresses from **Connect > Outbound** on the Render service. Deploy again if the first try could not reach MongoDB.
+
+**2. Frontend on Vercel**
+
+1. Import the same repository and set **Root Directory** to `frontend`.
+2. Add `VITE_API_URL` with the Render address, such as `https://heimdall-backend.onrender.com`, then deploy.
+
+**3. Connect them**
+
+1. In Render, change `FRONTEND_URL` to the Vercel address. Only this address can call the backend, so Vercel's preview addresses cannot.
+2. Open `/api/health` on the Render address. `yourAddress` must be your own public IP address. If it is another address, raise `TRUST_PROXY_HOPS` by 1 and look again.
+3. Then send a made-up address. `yourAddress` must still be your own. If it is `1.2.3.4`, the number is too high:
+
+   ```
+   curl -H "X-Forwarded-For: 1.2.3.4" https://heimdall-backend.onrender.com/api/health
+   ```

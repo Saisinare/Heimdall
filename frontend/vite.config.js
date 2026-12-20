@@ -2,6 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+// Without this address the website would open, but nothing on it would work.
+if (process.env.VERCEL && !process.env.VITE_API_URL) {
+  throw new Error('Set VITE_API_URL in Vercel to the address of the backend');
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {

@@ -139,17 +139,21 @@ npm --prefix backend test
 npm --prefix frontend test
 ```
 
-- **95 backend tests** cover form checks, API replies, what is saved in MongoDB, team matching, login and Jira errors. They need MongoDB and use a separate database, `heimdall_test`.
+- **100 backend tests** cover form checks, API replies, what is saved in MongoDB, team matching, login and Jira errors. They need MongoDB and use a separate database, `heimdall_test`.
 - **21 frontend tests** cover the whole path from bug to ticket, login, sign up, teams and settings.
 
 Jira and the model are fake in tests.
+
+## Put it online
+
+The backend runs on Render and the frontend on Vercel. `render.yaml` and `frontend/vercel.json` hold their settings. Follow the steps in [Putting it online](docs/PROJECT_DETAILS.md#24-putting-it-online).
 
 ## Known limitations
 
 - Each organization has one admin, with no password reset.
 - Matching can pick the wrong team, and works best in English.
 - Real Jira was tested with one ticket, before organizations were added. Connecting through Settings is tested only with a fake Jira.
-- It is set up to run on your own computer. Add HTTPS before putting it online.
+- Email addresses are not confirmed, so anyone can sign up with someone else's.
 
 [Project details](docs/PROJECT_DETAILS.md) covers everything else: every file, the database, the API, security, design decisions and all limitations.
 
