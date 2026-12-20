@@ -8,6 +8,10 @@
   Reads a bug report, suggests the right team, and creates the Jira ticket once a person approves.
 </p>
 
+<p align="center">
+  <b>Live app: <a href="https://heimdall-one-flame.vercel.app/">heimdall-one-flame.vercel.app</a></b>
+</p>
+
 [![Watch the 55-second video](docs/screenshots/video-cover.png)](https://drive.google.com/file/d/1j62XjYuo2q_uPBwzrYYXWfxbxcE9703s/view?usp=sharing)
 
 ## The problem
