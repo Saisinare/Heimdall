@@ -1,0 +1,24 @@
+# Tells Render how to run the backend. The frontend is on Vercel.
+services:
+  - type: web
+    name: heimdall-backend
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: backend
+    buildCommand: npm ci --omit=dev && npm run download-model
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false # Render asks for it
+      - key: FRONTEND_URL
+        sync: false # the address Vercel gives the frontend
+      - key: TRUST_PROXY_HOPS
+        value: "1" # check it after the first deploy, see the project details
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
